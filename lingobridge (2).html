@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LingoBridge</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#003399; --blue:#0065bd; --light:#e8eff8; --yellow:#ffcc00;
+  --green:#2e7d32; --text:#1a1a2e; --mid:#3d4f6e; --muted:#6b7a99;
+  --border:#d0daea; --bg:#f5f7fb; --white:#fff;
+  --legal:#a05c00; --medical:#b5174e; --admin:#003399; --emergency:#c0392b; --general:#4a5568;
+  --r:6px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--navy);border-bottom:3px solid var(--yellow);padding:5px 16px;display:flex;align-items:center;justify-content:space-between}
+.topbar-logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.topbar-icon{width:34px;height:34px;background:rgba(255,255,255,.15);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.topbar-name{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.topbar-sub{font-size:10px;opacity:.7;font-weight:400}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.lang-btn{font-size:11px;color:rgba(255,255,255,.8);background:rgba(255,255,255,.1);border:none;padding:4px 9px;border-radius:3px;cursor:pointer;transition:background .15s}
+.lang-btn.active,.lang-btn:hover{background:rgba(255,255,255,.25);color:#fff}
+.status-pill{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;cursor:pointer;transition:all .3s;border:1px solid transparent}
+.status-pill.online{background:rgba(46,125,50,.2);color:#81c784;border-color:rgba(46,125,50,.4)}
+.status-pill.offline{background:rgba(230,81,0,.2);color:#ffb74d;border-color:rgba(230,81,0,.4)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.online .dot{animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── TABS ── */
+.tabs{background:var(--white);border-bottom:1px solid var(--border);display:flex;padding:0 16px;position:sticky;top:0;z-index:50;box-shadow:0 1px 4px rgba(0,51,153,.06)}
+.tab{padding:13px 14px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.tab.active{color:var(--navy);border-bottom-color:var(--navy)}
+.tab:hover{color:var(--mid)}
+
+/* ── OFFLINE BANNER ── */
+.offline-banner{display:none;background:#fff8e1;border-bottom:2px solid var(--yellow);padding:10px 16px;font-size:13px;color:#5d4037;align-items:center;gap:8px}
+.offline-banner.show{display:flex}
+.cache-badge{margin-left:auto;background:var(--yellow);color:var(--navy);font-size:10px;font-weight:700;padding:3px 9px;border-radius:3px}
+
+/* ── PAGE ── */
+.page{display:none;padding:16px}
+.page.active{display:block}
+
+/* ── SEARCH SECTION ── */
+.search-wrap{background:var(--white);border-radius:var(--r);border:1px solid var(--border);padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.search-row{display:flex;gap:8px;margin-bottom:12px}
+.search-input{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:var(--r);font-size:15px;font-family:inherit;color:var(--text);outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,101,189,.08)}
+.search-input::placeholder{color:#a0aec0}
+.clear-btn{padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);color:var(--muted);cursor:pointer;font-size:13px;white-space:nowrap;font-family:inherit}
+.clear-btn:hover{background:#eee}
+
+/* Lang filter */
+.lang-filter{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.lf{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--muted);transition:all .15s}
+.lf.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* Cat filter */
+.cat-filter{display:flex;gap:6px;flex-wrap:wrap}
+.cf{padding:5px 12px;border-radius:3px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--muted);transition:all .15s}
+.cf:hover{border-color:var(--blue);color:var(--navy)}
+.cf.active[data-c="all"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cf.active[data-c="legal"]{background:#fff4e5;color:var(--legal);border-color:var(--legal)}
+.cf.active[data-c="medical"]{background:#fce4ec;color:var(--medical);border-color:var(--medical)}
+.cf.active[data-c="admin"]{background:var(--light);color:var(--admin);border-color:var(--admin)}
+.cf.active[data-c="emergency"]{background:#fdecea;color:var(--emergency);border-color:var(--emergency)}
+.cf.active[data-c="general"]{background:#f7fafc;color:var(--general);border-color:var(--general)}
+
+/* Results meta */
+.results-meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:10px;padding:0 2px}
+.results-meta strong{color:var(--navy)}
+
+/* ── TERM CARDS ── */
+.term-list{display:grid;gap:8px}
+.term-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);border-left:3px solid transparent;padding:12px 14px;cursor:pointer;transition:box-shadow .15s;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.term-card:hover{box-shadow:0 2px 12px rgba(0,51,153,.08)}
+.term-card[data-c="legal"]{border-left-color:var(--legal)}
+.term-card[data-c="medical"]{border-left-color:var(--medical)}
+.term-card[data-c="admin"]{border-left-color:var(--admin)}
+.term-card[data-c="emergency"]{border-left-color:var(--emergency)}
+.term-card[data-c="general"]{border-left-color:#cbd5e0}
+.tc-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tc-el{font-size:15px;font-weight:600;color:var(--navy);line-height:1.3;flex:1}
+.tc-cat{font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.cat-legal{background:#fff4e5;color:var(--legal)}
+.cat-medical{background:#fce4ec;color:var(--medical)}
+.cat-admin{background:var(--light);color:var(--admin)}
+.cat-emergency{background:#fdecea;color:var(--emergency)}
+.cat-general{background:#f7fafc;color:var(--general)}
+.tc-ar{font-size:15px;color:#2563eb;direction:rtl;text-align:right;line-height:1.5;margin-bottom:4px}
+.tc-fr{font-size:13px;color:var(--mid);margin-bottom:4px;font-style:italic}
+.tc-missing{font-size:12px;color:#cbd5e0;font-style:italic}
+.tc-expand{font-size:11px;color:var(--blue);margin-top:6px;border-top:1px solid var(--border);padding-top:6px;display:none}
+.term-card.open .tc-expand{display:block}
+.tc-copy{display:inline-block;font-size:11px;padding:3px 8px;background:var(--light);color:var(--navy);border-radius:3px;cursor:pointer;margin-top:4px;border:none;font-family:inherit}
+.tc-copy:hover{background:#d0dff5}
+.tc-copy.copied{background:#e8f5e9;color:var(--green)}
+
+.empty{text-align:center;padding:48px 16px;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:10px;opacity:.4}
+
+/* ── PHRASES ── */
+.phrase-section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin:20px 0 10px}
+.phrase-section-title:first-child{margin-top:0}
+.phrase-card{background:var(--white);border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:var(--r);padding:14px;margin-bottom:8px}
+.p-en{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.p-ar{font-size:15px;color:#2563eb;direction:rtl;text-align:right;margin-bottom:4px;line-height:1.5}
+.p-fr{font-size:13px;color:var(--mid);font-style:italic}
+.p-copy-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.p-copy{font-size:11px;padding:3px 9px;border-radius:3px;cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-family:inherit}
+.p-copy:hover{background:var(--light);color:var(--navy)}
+
+/* ── SELF-CARE ── */
+.mood-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px}
+.mood-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border:1px solid var(--border);border-radius:var(--r);background:var(--white);cursor:pointer;transition:all .15s;font-family:inherit}
+.mood-btn:hover,.mood-btn.active{border-color:var(--navy);background:var(--light)}
+.mood-emoji{font-size:24px}
+.mood-label{font-size:10px;color:var(--muted);text-align:center;font-weight:600;line-height:1.2}
+.sc-panel{display:none}
+.sc-panel.show{display:block}
+.sc-tip{background:var(--light);border:1px solid rgba(0,51,153,.15);border-radius:var(--r);padding:14px;font-size:14px;color:var(--mid);line-height:1.7;margin-bottom:16px}
+.sc-tip.red{background:#fdecea;border-color:rgba(192,57,43,.2);color:#7b1d1d}
+.sc-tip strong{color:var(--navy)}
+.sc-tip.red strong{color:#c0392b}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+@media(max-width:480px){.sc-grid{grid-template-columns:1fr}}
+.sc-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px;border-left:3px solid var(--navy)}
+.sc-card.green{border-left-color:var(--green)}
+.sc-card.amber{border-left-color:#e65100}
+.sc-card.red{border-left-color:#c0392b}
+.sc-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.sc-title.green{color:#1b5e20}
+.sc-title.amber{color:#bf360c}
+.sc-title.red{color:#922b21}
+.sc-body{font-size:13px;color:var(--muted);line-height:1.6}
+.breath-box{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px;text-align:center;margin-bottom:16px}
+.breath-circle{width:110px;height:110px;border-radius:50%;background:var(--light);border:2px solid var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px;cursor:pointer;transition:transform 1s ease,background .5s}
+.bc-phase{font-size:13px;font-weight:700;color:var(--navy)}
+.bc-count{font-size:28px;font-weight:300;color:var(--navy)}
+.bc-hint{font-size:11px;color:var(--muted)}
+.bc-btns{display:flex;justify-content:center;gap:8px}
+.bc-btn{padding:9px 18px;border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s}
+.bc-start{background:var(--navy);color:#fff;border:none}
+.bc-start:hover{background:var(--blue)}
+.bc-stop{background:var(--white);color:var(--mid);border:1px solid var(--border)}
+.ground-list{list-style:none;background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.ground-list li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--mid);line-height:1.5}
+.ground-list li:last-child{border-bottom:none;padding-bottom:0}
+.step-n{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ground-list strong{color:var(--navy)}
+.resource-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:400px){.resource-grid{grid-template-columns:1fr}}
+.res-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-decoration:none}
+.res-card:hover{border-color:var(--blue)}
+.res-name{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:3px}
+.res-desc{font-size:11px;color:var(--muted)}
+.res-tag{font-size:10px;font-weight:700;color:var(--blue);background:var(--light);padding:2px 7px;border-radius:3px;margin-top:6px;display:inline-block}
+.sc-default{text-align:center;padding:32px 0;font-size:14px;color:var(--muted)}
+
+/* ── GLOSSARY page section label ── */
+.page-header{margin-bottom:14px}
+.page-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--blue);margin-bottom:4px}
+.page-desc{font-size:13px;color:var(--muted)}
+
+
+/* ── PROCEDURE PAGE ── */
+.proc-intro{background:var(--light);border:1px solid rgba(0,51,153,.15);border-radius:var(--r);padding:14px;font-size:13px;color:var(--mid);line-height:1.7;margin-bottom:20px}
+.proc-intro strong{color:var(--navy)}
+.proc-steps{position:relative;padding-left:0}
+.proc-step{background:var(--white);border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden;cursor:pointer;transition:box-shadow .15s}
+.proc-step:hover{box-shadow:0 2px 12px rgba(0,51,153,.1)}
+.proc-step-header{display:flex;align-items:center;gap:12px;padding:14px}
+.step-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:#fff}
+.step-num.s1{background:#003399}
+.step-num.s2{background:#185fa5}
+.step-num.s3{background:#0f6e56}
+.step-num.s4{background:#854f0b}
+.step-num.s5{background:#993c1d}
+.step-num.s6{background:#a32d2d}
+.step-num.s7{background:#534ab7}
+.step-title-wrap{flex:1}
+.step-title{font-size:14px;font-weight:700;color:var(--navy)}
+.step-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.step-time{font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px;background:var(--light);color:var(--navy);flex-shrink:0}
+.step-chev{font-size:12px;color:var(--muted);transition:transform .2s;flex-shrink:0}
+.proc-step.open .step-chev{transform:rotate(90deg)}
+.step-body{display:none;padding:0 14px 14px;border-top:1px solid var(--border)}
+.proc-step.open .step-body{display:block}
+.step-desc{font-size:13px;color:var(--mid);line-height:1.7;margin-bottom:12px;margin-top:10px}
+.step-rights{background:var(--bg);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}
+.step-rights-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:6px}
+.step-rights ul{padding-left:16px;font-size:13px;color:var(--mid);line-height:1.8}
+.step-law{font-size:11px;color:var(--muted);font-style:italic;margin-top:8px}
+.step-langs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.step-lang-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;flex:1;min-width:140px}
+.slc-lang{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--blue);margin-bottom:4px}
+.slc-text{font-size:14px;color:var(--text);line-height:1.5}
+.slc-text.ar{direction:rtl;text-align:right}
+.slc-text.fr{font-style:italic;color:var(--mid)}
+.new-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;background:#fce4ec;color:#b5174e;margin-left:6px;vertical-align:middle}
+.proc-legend{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;font-size:13px}
+.proc-legend-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:8px}
+.legend-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:12px;color:var(--mid)}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.proc-footer{background:#fff8e1;border:1px solid #ffe082;border-radius:var(--r);padding:12px 14px;font-size:12px;color:#5d4037;margin-top:16px;line-height:1.7}
+.proc-footer strong{color:#e65100}
+
+/* ── FOOTER NOTE ── */
+.footer-note{text-align:center;font-size:11px;color:var(--muted);padding:20px 0 8px;border-top:1px solid var(--border);margin-top:20px}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <a class="topbar-logo" href="#">
+    <div class="topbar-icon">🌉</div>
+    <div>
+      <div class="topbar-name">LingoBridge</div>
+      <div class="topbar-sub">Εργαλείο Διερμηνέα</div>
+    </div>
+  </a>
+  <div class="topbar-right">
+    <div class="status-pill online" id="statusPill" onclick="toggleOffline()" title="Offline/Online">
+      <div class="dot"></div>
+      <span id="statusTxt">ONLINE</span>
+    </div>
+  </div>
+</div>
+
+<!-- OFFLINE BANNER -->
+<div class="offline-banner" id="offlineBanner">
+  ⚠️ <span><strong>Offline Mode.</strong> Εμφανίζονται cached όροι.</span>
+  <span class="cache-badge">851 cached</span>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab('glossary',this)">📖 Γλωσσάριο</div>
+  <div class="tab" onclick="showTab('phrases',this)">💬 Φράσεις</div>
+  <div class="tab" onclick="showTab('selfcare',this)">🧠 Self-Care</div>
+  <div class="tab" onclick="showTab('procedure',this)">🗺️ Διαδικασία</div>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: ΓΛΩΣΣΑΡΙΟ
+════════════════════════════════ -->
+<div class="page active" id="page-glossary">
+  <div class="search-wrap">
+    <div class="search-row">
+      <input class="search-input" id="searchInput" type="search" placeholder="Αναζήτηση: Ελληνικά, Αραβικά, Γαλλικά…" oninput="onSearch()" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="clear-btn" onclick="clearSearch()">✕ Καθαρισμός</button>
+    </div>
+
+    <!-- Language filter -->
+    <div class="lang-filter">
+      <div class="lf active" data-l="both" onclick="setLang('both',this)">Όλες οι γλώσσες</div>
+      <div class="lf" data-l="ar" onclick="setLang('ar',this)">🇸🇦 Αραβικά</div>
+      <div class="lf" data-l="fr" onclick="setLang('fr',this)">🇫🇷 Γαλλικά</div>
+    </div>
+
+    <!-- Category filter -->
+    <div class="cat-filter">
+      <div class="cf active" data-c="all" onclick="setCat('all',this)">Όλα</div>
+      <div class="cf" data-c="legal" onclick="setCat('legal',this)">⚖️ Νομικά</div>
+      <div class="cf" data-c="medical" onclick="setCat('medical',this)">🏥 Ιατρικά</div>
+      <div class="cf" data-c="admin" onclick="setCat('admin',this)">📋 Διοικητικά</div>
+      <div class="cf" data-c="emergency" onclick="setCat('emergency',this)">🚨 Έκτακτα</div>
+      <div class="cf" data-c="general" onclick="setCat('general',this)">📝 Γενικά</div>
+    </div>
+  </div>
+
+  <div class="results-meta">
+    <span>Εμφάνιση <strong id="countEl">0</strong> αποτελεσμάτων</span>
+    <span id="offNote" style="display:none;color:#e65100;font-size:11px;font-weight:600">⚠️ Offline mode</span>
+  </div>
+
+  <div class="term-list" id="termList"></div>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: ΦΡΑΣΕΙΣ
+════════════════════════════════ -->
+<div class="page" id="page-phrases">
+
+  <div class="phrase-section-title">🚨 Έκτακτη ανάγκη</div>
+  <div class="phrase-card">
+    <div class="p-en">Are you injured?</div>
+    <div class="p-ar">هل أنت مصاب؟</div>
+    <div class="p-fr">Êtes-vous blessé(e)?</div>
+    <div class="p-copy-row">
+      <button class="p-copy" onclick="copyText('هل أنت مصاب؟',this)">📋 Αντιγραφή AR</button>
+      <button class="p-copy" onclick="copyText('Êtes-vous blessé(e)?',this)">📋 Αντιγραφή FR</button>
+    </div>
+  </div>
+  <div class="phrase-card">
+    <div class="p-en">Do you need a doctor?</div>
+    <div class="p-ar">هل تحتاج إلى طبيب؟</div>
+    <div class="p-fr">Avez-vous besoin d'un médecin?</div>
+    <div class="p-copy-row">
+      <button class="p-copy" onclick="copyText('هل تحتاج إلى طبيب؟',this)">📋 AR</button>
+      <button class="p-copy" onclick="copyText('Avez-vous besoin d\'un médecin?',this)">📋 FR</button>
+    </div>
+  </div>
+  <div class="phrase-card">
+    <div class="p-en">You are safe here.</div>
+    <div class="p-ar">أنت بأمان هنا.</div>
+    <div class="p-fr">Vous êtes en sécurité ici.</div>
+    <div class="p-copy-row">
+      <button class="p-copy" onclick="copyText('أنت بأمان هنا.',this)">📋 AR</button>
+      <button class="p-copy" onclick="copyText('Vous êtes en sécurité ici.',this)">📋 FR</button>
+    </div>
+  </div>
+
+  <div class="phrase-section-title">⚖️ Νομική Συνέντευξη</div>
+  <div class="phrase-card">
+    <div class="p-en">You have the right to an interpreter.</div>
+    <div class="p-ar">لديك الحق في الحصول على مترجم.</div>
+    <div class="p-fr">Vous avez le droit à un interprète.</div>
+    <div class="p-copy-row">
+      <button class="p-copy" onclick="copyText('لديك الحق في الحصول على مترجم.',this)">📋 AR</button>
+      <button class="p-copy" onclick="copyText('Vous avez le droit à un interprète.',this)">📋 FR</button>
+    </div>
+  </div>
+  <div class="phrase-card">
+    <div class="p-en">This information is confidential.</div>
+    <div class="p-ar">هذه المعلومات سرية.</div>
+    <div class="p-fr">Ces informations sont confidentielles.</div>
+    <div class="p-copy-row">
+      <button class="p-copy" onclick="copyText('هذه المعلومات سرية.',this)">📋 AR</button>
+      <button class="p-copy" onclick="copyText('Ces informations sont confidentielles.',this)">📋 FR</button>
+    </div>
+  </div>
+  <div class="phrase-card">
+    <div class="p-en">Please speak slowly and clearly.</div>
+    <div class="p-ar">من فضلك تكلم ببطء ووضوح.</div>
+    <div class="p-fr">Parlez lentement et clairement, s'il vous plaît.</div>
+    <div class="p-copy-row">
+      <button class="p-copy" onclick="copyText('من فضلك تكلم ببطء ووضوح.',this)">📋 AR</button>
+      <button class="p-copy" onclick="copyText('Parlez lentement et clairement.',this)">📋 FR</button>
+    </div>
+  </div>
+  <div class="phrase-card">
+    <div class="p-en">I need to interrupt to clarify something.</div>
+    <div class="p-ar">أحتاج إلى مقاطعتكم للتوضيح.</div>
+    <div class="p-fr">Je dois vous interrompre pour clarifier quelque chose.</div>
+    <div class="p-copy-row">
+      <button class="p-copy" onclick="copyText('أحتاج إلى مقاطعتكم للتوضيح.',this)">📋 AR</button>
+      <button class="p-copy" onclick="copyText('Je dois vous interrompre pour clarifier quelque chose.',this)">📋 FR</button>
+    </div>
+  </div>
+
+  <div class="phrase-section-title">🏥 Ιατρικό Πλαίσιο</div>
+  <div class="phrase-card">
+    <div class="p-en">Where does it hurt?</div>
+    <div class="p-ar">أين يؤلمك؟</div>
+    <div class="p-fr">Où avez-vous mal?</div>
+    <div class="p-copy-row">
+      <button class="p-copy" onclick="copyText('أين يؤلمك؟',this)">📋 AR</button>
+      <button class="p-copy" onclick="copyText('Où avez-vous mal?',this)">📋 FR</button>
+    </div>
+  </div>
+  <div class="phrase-card">
+    <div class="p-en">Do you have any allergies?</div>
+    <div class="p-ar">هل لديك أي حساسية؟</div>
+    <div class="p-fr">Avez-vous des allergies?</div>
+    <div class="p-copy-row">
+      <button class="p-copy" onclick="copyText('هل لديك أي حساسية؟',this)">📋 AR</button>
+      <button class="p-copy" onclick="copyText('Avez-vous des allergies?',this)">📋 FR</button>
+    </div>
+  </div>
+
+  <div class="phrase-section-title">📋 Εγγραφή / UNHCR</div>
+  <div class="phrase-card">
+    <div class="p-en">Where is your family?</div>
+    <div class="p-ar">أين عائلتك؟</div>
+    <div class="p-fr">Où est votre famille?</div>
+    <div class="p-copy-row">
+      <button class="p-copy" onclick="copyText('أين عائلتك؟',this)">📋 AR</button>
+      <button class="p-copy" onclick="copyText('Où est votre famille?',this)">📋 FR</button>
+    </div>
+  </div>
+  <div class="phrase-card">
+    <div class="p-en">Do you have identity documents?</div>
+    <div class="p-ar">هل لديك وثائق هوية؟</div>
+    <div class="p-fr">Avez-vous des documents d'identité?</div>
+    <div class="p-copy-row">
+      <button class="p-copy" onclick="copyText('هل لديك وثائق هوية؟',this)">📋 AR</button>
+      <button class="p-copy" onclick="copyText('Avez-vous des documents d\'identité?',this)">📋 FR</button>
+    </div>
+  </div>
+
+  <div class="footer-note">Κάντε tap σε 📋 για αντιγραφή της φράσης</div>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: SELF-CARE
+════════════════════════════════ -->
+<div class="page" id="page-selfcare">
+
+  <div class="page-header">
+    <div class="page-title">Ψυχολογική Υποστήριξη Διερμηνέα</div>
+    <div class="page-desc">Πώς νιώθεις μετά τη συνεδρία;</div>
+  </div>
+
+  <div class="mood-row">
+    <button class="mood-btn" onclick="setMood('calm',this)"><span class="mood-emoji">😌</span><span class="mood-label">Ήρεμος/η</span></button>
+    <button class="mood-btn" onclick="setMood('tired',this)"><span class="mood-emoji">😔</span><span class="mood-label">Κουρα-σμένος</span></button>
+    <button class="mood-btn" onclick="setMood('stressed',this)"><span class="mood-emoji">😰</span><span class="mood-label">Αγχω-μένος</span></button>
+    <button class="mood-btn" onclick="setMood('overwhelmed',this)"><span class="mood-emoji">😩</span><span class="mood-label">Κατα-κλυσμένος</span></button>
+    <button class="mood-btn" onclick="setMood('crisis',this)"><span class="mood-emoji">🆘</span><span class="mood-label">Χρειά-ζομαι βοήθεια</span></button>
+  </div>
+
+  <div class="sc-default" id="sc-default">Επίλεξε πώς νιώθεις για εξατομικευμένες οδηγίες.</div>
+
+  <!-- CALM -->
+  <div class="sc-panel" id="sc-calm">
+    <div class="sc-tip"><strong>Καλά κάνεις.</strong> Η διατήρηση ισορροπίας μετά από δύσκολες συνεδρίες είναι σημάδι επαγγελματικής ωριμότητας.</div>
+    <div class="sc-grid">
+      <div class="sc-card green"><div class="sc-title green">✅ Αποσύνδεση ρόλου</div><div class="sc-body">«Ήμουν η φωνή, όχι ο αποφασίζων.» Η ευθύνη για τα αποτελέσματα ανήκει στους θεσμούς.</div></div>
+      <div class="sc-card green"><div class="sc-title green">✅ Ritual αποχαιρετισμού</div><div class="sc-body">Μια μικρή τελετουργία σηματοδοτεί το τέλος: πλύσιμο χεριών, αλλαγή χώρου, ένα ποτήρι νερό.</div></div>
+      <div class="sc-card green"><div class="sc-title green">✅ Debriefing</div><div class="sc-body">5 λεπτά ανταλλαγή εντυπώσεων με έμπιστο συνάδελφο — χωρίς εμπιστευτικές λεπτομέρειες.</div></div>
+    </div>
+  </div>
+
+  <!-- TIRED -->
+  <div class="sc-panel" id="sc-tired">
+    <div class="sc-tip"><strong>Η κόπωση είναι φυσιολογική.</strong> Η διερμηνεία σε ανθρωπιστικό πλαίσιο απαιτεί τεράστια συγκέντρωση και συναισθηματική επένδυση.</div>
+    <div class="sc-grid">
+      <div class="sc-card"><div class="sc-title">⏱️ Τεχνική 5-5-5</div><div class="sc-body">Εισπνοή 5 δευτ. → Κράτα 5 δευτ. → Εκπνοή 5 δευτ. Επανάλαβε 3–5 φορές.</div></div>
+      <div class="sc-card"><div class="sc-title">🚶 Σωματική αποφόρτιση</div><div class="sc-body">10 λεπτά περπάτημα σε εξωτερικό χώρο βοηθά τον εγκέφαλο να «αφήσει» το περιεχόμενο.</div></div>
+      <div class="sc-card"><div class="sc-title">📓 Γράψε & άφησε</div><div class="sc-body">Γράψε σε χαρτί μία φράση που σε επηρέασε. Δίπλωσέ το — σύμβολο αποδέσμευσης.</div></div>
+      <div class="sc-card"><div class="sc-title">⏸️ Όρια μεταξύ συνεδριών</div><div class="sc-body">15 λεπτά διάλειμμα είναι ελάχιστο, όχι πολυτέλεια. Το σώμα χρειάζεται να «μηδενίσει».</div></div>
+    </div>
+  </div>
+
+  <!-- STRESSED -->
+  <div class="sc-panel" id="sc-stressed">
+    <div class="sc-tip"><strong>Το άγχος είναι σήμα, όχι αδυναμία.</strong> Το σώμα σου αντιδρά σε αυτό που άκουσες.</div>
+    <div class="breath-box">
+      <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:4px">Άσκηση Αναπνοής 4-7-8</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px">3–4 κύκλοι για ηρεμισμό νευρικού συστήματος</div>
+      <div class="breath-circle" id="breathCircle">
+        <div class="bc-phase" id="bcPhase">Έναρξη</div>
+        <div class="bc-count" id="bcCount"></div>
+        <div class="bc-hint" id="bcHint"></div>
+      </div>
+      <div class="bc-btns">
+        <button class="bc-btn bc-start" id="bcStart" onclick="startBreath()">▶ Έναρξη</button>
+        <button class="bc-btn bc-stop" id="bcStop" onclick="stopBreath()" style="display:none">■ Διακοπή</button>
+      </div>
+    </div>
+    <div class="sc-grid">
+      <div class="sc-card amber"><div class="sc-title amber">⚠️ Αναγνώρισε τα σημάδια</div><div class="sc-body">Άγχος μετά συνεδρία είναι φυσιολογικό αν ο αιτών μοιράστηκε τραύμα ή αν το θέμα σε άγγιξε προσωπικά. <strong>Δεν είσαι «ευαίσθητος/η» — είσαι ανθρώπινος/η.</strong></div></div>
+    </div>
+  </div>
+
+  <!-- OVERWHELMED -->
+  <div class="sc-panel" id="sc-overwhelmed">
+    <div class="sc-tip"><strong>Σε ακούμε.</strong> Παρακάτω η τεχνική grounding 5-4-3-2-1 για άμεση σταθεροποίηση.</div>
+    <ul class="ground-list">
+      <li><div class="step-n">5</div><div><strong>5 πράγματα που βλέπεις</strong> τώρα στον χώρο σου. Ονόμασέ τα αργά.</div></li>
+      <li><div class="step-n">4</div><div><strong>4 πράγματα που αγγίζεις</strong> — το πάτωμα κάτω από τα πόδια σου.</div></li>
+      <li><div class="step-n">3</div><div><strong>3 πράγματα που ακούς</strong> — ήχοι από το περιβάλλον σου τώρα.</div></li>
+      <li><div class="step-n">2</div><div><strong>2 πράγματα που μυρίζεις</strong> ή θυμάσαι μια μυρωδιά που σε ηρεμεί.</div></li>
+      <li><div class="step-n">1</div><div><strong>1 πράγμα που γεύεσαι</strong> ή φαντάσου κάτι που αγαπάς.</div></li>
+    </ul>
+    <div class="sc-grid">
+      <div class="sc-card red"><div class="sc-title red">🔴 Vicarious Trauma</div><div class="sc-body">Αν αυτά επαναλαμβάνονται, ίσως αντιμετωπίζεις δευτερογενές τραύμα. Μίλα με supervisor ή επαγγελματία ψυχικής υγείας.</div></div>
+      <div class="sc-card red"><div class="sc-title red">🔴 Μην συνεχίσεις σήμερα</div><div class="sc-body">Αν είναι δυνατόν, αποφύγε νέα συνεδρία. Ο αιτών αξίζει έναν διερμηνέα που είναι πλήρως παρών.</div></div>
+    </div>
+  </div>
+
+  <!-- CRISIS -->
+  <div class="sc-panel" id="sc-crisis">
+    <div class="sc-tip red"><strong>Είναι σημαντικό να ζητήσεις βοήθεια τώρα.</strong><br>Αν βιώνεις έντονη δυσφορία, φέρσου στον εαυτό σου με την ίδια φροντίδα που δείχνεις στους άλλους.</div>
+    <div class="resource-grid">
+      <a class="res-card" href="tel:10306"><div class="res-name">📞 Ψυχολογική Υποστήριξη</div><div class="res-desc">Ψυχική Υγεία Ελλάδα — 24/7</div><span class="res-tag">10306 · Δωρεάν</span></a>
+      <a class="res-card" href="tel:1018"><div class="res-name">🆘 Κέντρο Κρίσης</div><div class="res-desc">ΕΚΑΒ — Άμεση βοήθεια</div><span class="res-tag">1018 · Έκτακτο</span></a>
+      <a class="res-card" href="https://www.unhcr.org/staff-welfare" target="_blank"><div class="res-name">🌐 UNHCR Staff Welfare</div><div class="res-desc">Για επαγγελματίες πεδίου</div><span class="res-tag">Online · EN</span></a>
+      <a class="res-card" href="#"><div class="res-name">📋 Ενημέρωσε τον Supervisor</div><div class="res-desc">Έχεις δικαίωμα υποστήριξης</div><span class="res-tag">Εσωτερική διαδικασία</span></a>
+    </div>
+  </div>
+
+  <div class="footer-note">LingoBridge · Prototype · Δεν αντικαθιστά τον ανθρώπινο διερμηνέα</div>
+</div>
+
+<script>
+const RAW=[[`Αβάσιμος)-   Aβάσιμος ισχυρισμός(`,`لا أساس له من الصحة ( ادعاء لا اساس له  )`,``,`general`],
+[`Αγράμματος`,`غيرمُتعلِّم`,`Analphabète, illettré`,`general`],
+[`Αγρότης`,`فلاح/ مزارع`,`Paysan, cultivateur, agriculteur`,`general`],
+[`Αγωγή(Δικαστική αγωγή-Σχολική αγωγή-Φαρμακευτική αγωγή`,`تربية / دعوى قضائية / نظام علاج (أدوية...إلخ)`,``,`legal`],
+[`Αγώνας`,`نضال / مباراة أو رياضية منافسة`,`course`,`general`],
+[`Αγωνιστής`,`مناضل`,``,`general`],
+[`Άδεια Διαμονής(Άδεια διαμονής για ένα μήνα)`,`إذن إقامة / بطاقة إقامة /تصريح اقامة(تصريح اقامة لمدة شهر(`,``,`general`],
+[`Άδεια Οδήγησης`,`رخصة قيادة / رخصة سواقة`,`permis de conduire`,`general`],
+[`Αδίκημα )Δεν είμαι ύποπτος για αδίκημα)`,`جناية  (غير متهم باْي جناية)`,``,`general`],
+[`Αδικία`,`ظلم/ أذيّة`,`injustice`,`general`],
+[`Άδικο`,`ظلم/ خطأ`,`Injuste`,`general`],
+[`Αδυναμία`,`ضَعف`,`Faiblesse`,`general`],
+[`Αδυνατώ`,`لا أستطيع / لا أقدر`,`Etre dans l’impossibilité de`,`general`],
+[`Άθεος`,`ملحد / غير مؤمن بالله`,`athée`,`general`],
+[`Αίμα`,`دم`,`Sang`,`medical`],
+[`Αίτημα`,`التماس/ مطلب`,`demande`,`general`],
+[`Αίτηση)Αίτηση ασύλου(`,`طلب(طلب لجوء)`,``,`legal`],
+[`Αιτία`,`سبب`,`Cause, origine,raison`,`general`],
+[`Αιτιολογημένος`,`مُبرَّر/ مدعوم بأسباب معقولة`,`Motivé,  raisonnable`,`general`],
+[`Αιτιολογία`,`حُجة / مُبَرِّر`,`raison,justification`,`general`],
+[`Αιτιολογώ`,`أعلل/ أبرر`,`Expliquer les causes, donner les raisons, motiver`,`general`],
+[`Ακεραιότητα (Σωματική)`,`السلامة (البدنية)`,`intégrité physique`,`general`],
+[`Ακοή`,`(حاسة) سمْع`,`Ouïe, audition`,`general`],
+[`Ακούω`,`أسمعُ/ أستمعُ`,`Entendre, écouter`,`general`],
+[`Ακριβής/ -ές`,`دقيق/ مضبوط`,`précis`,`general`],
+[`Άκρο`,`(الجسد اطراف من) طرف`,`bout,  extrémité`,`general`],
+[`Ακρόαση`,`اِستماع`,`Audience, audition`,`admin`],
+[`Ακροατής, Ακροάτρια`,`مُستمعة/ مستمع`,`auditeur`,`general`],
+[`Ακρωτηριάζω`,`أبتر/ أجدع/ أشوّه (جسديا )`,`mutiler`,`medical`],
+[`Ακρωτηριασμός`,`بتر /جدع/تشويه`,`mutilation`,`medical`],
+[`Ακρωτήριο/ Ακρωτήρι`,`الرأس/ طرف البحر الداخل في الأرض`,`cape`,`general`],
+[`Ακτή`,`ساحل /شط/ شاطئ`,`bord`,`general`],
+[`Ακτινογράφηση`,`التصوير بالأشعة`,``,`medical`],
+[`Ακτινογραφία`,`صورة الاشعة`,`radiographie`,`medical`],
+[`Ακτοφυλακή (Μας συνέλαβε η  ακτοφυλακή)`,`خفر السواحل/ حرس السواحل (قبض علينا خفر السواحل)`,``,`general`],
+[`Άκυρος`,`ملغي/ باطل`,`nul`,`general`],
+[`Ακυρώνω`,`ألغي/ أبطل/ أسحب (عرضا أو إتفاقية)`,`annuler`,`general`],
+[`Ακύρωση`,`إلغاء`,`annulation`,`general`],
+[`Αλήθεια`,`حقيقة/ صدق`,`vérité`,`general`],
+[`Αληθής, Αληθινός`,`صحيح- حقيقى`,`vrai, véritable`,`general`],
+[`Αλλεργία`,`(مرض) حساسية`,`allergie`,`medical`],
+[`Άμαχος`,`أعزل/ (شخص غير محارب) مدني`,`Civil, qui ne compte pas parmi les combattants`,`general`],
+[`Άμαχος πληθυσμός`,`مدنيون/ (غير محاربين) مواطنون عزل`,`population civile`,`general`],
+[`Αμερόληπτος`,`محايد/ غير متحيّز`,`impartial`,`general`],
+[`Αμεροληψία`,`عدم تحيّز / حياد`,`Impartialité`,`general`],
+[`Αναγκάζομαι`,`أضطر/ (أكون مجبوراً) يتم إجباري`,`être  obligé, se forcer`,`general`],
+[`Αναγκάζω`,`(آخر شخصا) أجبر`,`forcer`,`general`],
+[`Ανάγκη`,`حاجة / ضرورة`,`besoin`,`general`],
+[`Αναγνώριση`,`إعترا ف/ قبول`,`Reconnaissance, identification`,`general`],
+[`Αναθέτω`,`أكلف / أفوّض / أعهد (بمسألة ما إلى شخص آخر)`,`charger`,`general`],
+[`Ανάκληση(Ανάκληση απόφασης)`,`إلغاء / تراجع / سحب (طلب أو قضيّة أو شكوى.. الخ)  (الغاء قرار)`,``,`legal`],
+[`Ανακρίβεια`,`غير دقيق`,`Inexactitude, imprécis`,`general`],
+[`Ανακρίνομαι`,`يُحقـّق معي / (يستجوبني  شخص آخر) يتم استجوابي`,`Etre interrogé`,`general`],
+[`Ανακρίνω`,`أحقق مع / (أقوم باستجواب أحد ما) أستجوب`,`Interroger, enquêter`,`general`],
+[`Ανάκριση`,`تحقيق / استجواب`,`Enquête, instruction`,`general`],
+[`Ανακριτής`,`محقق`,`interrogateur`,`general`],
+[`Αναληθές`,`زائف / حقيقي`,`Faux,mensonger`,`general`],
+[`Αναλφάβητος, -η. –ο`,`الاْمي`,``,`general`],
+[`Αναξιοπιστία`,`غير  جدير بالتصديق / عدم الوثوق`,`absence de fiabilité`,`general`],
+[`Αναπηρία`,`(جسدي) عجز / إعاقة`,`infirmité,  invalidité, handicap`,`medical`],
+[`Ανάπηρος, -η, -ο`,`عاجز/ مُعاق`,`handicapé(e ), infirme, invalide`,`general`],
+[`Αναπνευστικό Σύστημα`,`الجهاز التنفسي`,`Système Respiratoire`,`general`],
+[`Αναπνέω`,`أتنفس`,`Respirer`,`general`],
+[`Αναπνοή`,`تنفـُّس / نفس`,`Respiration, souffle`,`medical`],
+[`Αναστέλλω`,`أعلـّق / أوقف (التنفيذ)`,`inhiber`,`general`],
+[`Αναστολή`,`تعليق / وقف (التنفيذ)`,``,`general`],
+[`Ανατολή`,`الشرق / شروق`,``,`general`],
+[`Ανατολικά`,`(الشرق بإتجاه ) شرقاً`,`A l’est`,`general`],
+[`Αναχώρηση`,`مغادرة`,`validation,  départ`,`general`],
+[`Αναχωρώ`,`أغادر`,`partir, s\\'en aller`,`general`],
+[`Ανεπάρκεια`,`نقص / عدم الكفاية`,`Insuffisance, carence`,`general`],
+[`Ανεπαρκής`,`غير كافي / ناقص`,`insuffisant`,`general`],
+[`Ανήθικο`,`غير أخلاقي`,`Immoral`,`general`],
+[`Ανήλικος`,`(سنة 18 من أقل) قاصر`,`Mineur`,`general`],
+[`Ανιθαγενής/-ές`,`بدون جنسية`,``,`legal`],
+[`Άνοιξη`,`ربيع`,`Printemps`,`general`],
+[`Ανταρσία`,`تمرّد / عصيان`,`révolte, mutinerie, rébellion`,`general`],
+[`Αντάρτης`,`متمرّد / (على وضع أو نظام ما) ثائر`,`Rebelle – les Rebelles`,`general`],
+[`Αντικειμενικός`,`موضوعي / محايد`,`objectif`,`general`],
+[`Αντιλαμβάνομαι`,`أفهم / أدرك`,`comprendre,se rendre compte de, percevoir, réaliser, remarquer`,`general`],
+[`Αντιπαραβάλλω`,`أقارن`,`confronter`,`general`],
+[`Αντιπαραβολή`,`مقارنة`,`confrontation`,`general`],
+[`Αντιπολίτευση`,`المعارضة (القوى السياسية المعارضة  للحكومة)`,`opposition politique`,`general`],
+[`Αντιπροεδρία`,`وظيفة نائب الرئيس`,`vice-présidence`,`general`],
+[`Αντιπρόεδρος`,`نائب الرئيس`,`Vice-President`,`general`],
+[`Αντίρρηση`,`اعتراض`,`Objection,  contestation`,`general`],
+[`Αντιρρησίας`,`(الخدمة العسكرية  خاصة) رافض / مشاكس`,`objecteur`,`general`],
+[`Αντιρρησίας συνείδησης`,`رفض  للخدمة العسكرية  (.الخ عقائدي أو ديني أو (لسبب خلاقي`,`objecteur de conscience`,`general`],
+[`Αντίσταση`,`مقاومة`,`Résistance`,`general`],
+[`Αντιστέκομαι`,`أقاوم`,`Résister`,`general`],
+[`Αξιοπιστία`,`ثقة (جدير بالثقة)`,`probité/ qui est digne de confiance/ véracité, véridicité`,`general`],
+[`Αξιόποινη πράξη`,`جناية / عمل يعرّض مرتكبه للعقوبة`,`infraction`,`general`],
+[`Αξίωμα`,`(ما لا يحتاج إلى إثبات في الرياضيات والمنطق) بديهية /رتبة/ منزلة`,`Dignité /grade éminent, haute fonction`,`general`],
+[`Αξιωματικός`,`ضابط`,`Officier`,`general`],
+[`Απαγόρευση`,`منع`,`Interdiction`,`general`],
+[`Απαγορεύω`,`أمنع`,`interdire`,`general`],
+[`Απασχόληση`,`عمل / شغل`,`occupation`,`general`],
+[`Απειλή (με απειλούν/με απειλούσαν/απείλησαν)`,`(يهددونني/ كانوا يهددونني/ هددوا) تهديد`,`Menace (ils me menacent, ils me menaçaient, ils m’ont menacé)`,`emergency`],
+[`Απειλούμαι (εγώ)`,`(أنا أكون تحت التهديد) أُهدَّد`,`Etre  menacé`,`emergency`],
+[`Απειλώ`,`أهدّد`,`Menacer`,`emergency`],
+[`Απέλαση`,`طرد/ ترحيل`,`Deportation`,`legal`],
+[`Απελαύνω`,`(شخصا من بلد ما) أرحّل/ أطرُد`,`Expulser, déporter`,`general`],
+[`Αποδεικνύω`,`أبرهن / أثبت (بالدليل)`,`démontrer,  prouver`,`general`],
+[`Αποδέχομαι`,`أقبل / أوافق`,`accepter, agréer`,`general`],
+[`Απόδραση`,`هروب / فرار`,`Evasion`,`general`],
+[`Αποικία`,`مستعمرة (بلد أو منطقة تحت سيطرة قوى خارجية وليس لديها تمثيل دولي مستقل)`,`colonie`,`general`],
+[`Αποικίζω`,`أستعمر`,`coloniser`,`general`],
+[`Αποκαλύπτω`,`(الخ سراً أو مكاناً) أكشف / أفشي`,`Dévoiler`,`general`],
+[`Αποκάλυψη`,`كشف/ إفشاء`,`révélation, divulgation`,`general`],
+[`Αποκαλώ`,`أدعو/ أسميّ`,`appeler`,`general`],
+[`Απόκρυψη`,`إخفاء/ حجب`,`Cacher`,`general`],
+[`Απολύομαι`,`أقال (أطرد أنا من العمل)`,`terminer son service militaire`,`general`],
+[`Απόλυση`,`(طرد من العمل) إقالة`,`licenciement/ mise en liberté, libération`,`general`],
+[`Απολύω`,`أقيل (أطرد شخصا من العمل)`,`renvoyer, licencier/ relâcher, libérer`,`general`],
+[`Απομακρύνω/ -ομαι`,`أبعد (شخصا أو شيئا ما) / أبتعد`,`éloigner,s\\'éloigner`,`general`],
+[`Απόπειρα`,`مُحاولة`,`tentative,effort`,`general`],
+[`Απόρρητος`,`سرّي`,`confidentiel`,`general`],
+[`Απορρίπτω`,`أرفض`,`Rejeter`,`general`],
+[`Απόρριψη`,`رفض`,`Rejet`,`general`],
+[`Απόφαση (τελεσίδικη)`,`(حكم نهائي) قرار/ حكم`,`Décision ( irrévocable, sans appel)`,`legal`],
+[`Αποφασίζω`,`أقرّر`,`Décider`,`general`],
+[`Αποφεύγω`,`أتجنب/ أتفادى`,`Eviter`,`general`],
+[`Αρμόδιος, -α, -ο`,`مختصّ/ مختصة  مشؤولة // مسئوول`,`compétent`,`admin`],
+[`Αρμοδιότητα`,`إختصاص`,`compétence`,`general`],
+[`Άρνηση`,`إنكار/ رفض`,`Refus`,`general`],
+[`Αρνητικός, -ή, -ό`,`سلبي ـ سلبية`,`négatif- négative`,`general`],
+[`Άρρεν`,`ذكر / ولد`,`homme`,`general`],
+[`Αρτιμέλεια`,`كامل العضوية`,`intégrité physique`,`general`],
+[`Αρτηρία/ Αρτηρίες`,`شريان/ شرايين`,`Artère (s)`,`general`],
+[`Αρχή`,`سلطة/ بداية/(فلسفي أو أخلاقي الخ) مبدأ`,`commencement, début/ origine, source/ principe/ pouvoir, autorité`,`admin`],
+[`Αρχιτέκτονας`,`مهندس معماري`,`Architecte (Ingénieur)`,`admin`],
+[`Ασθένεια/ Αρρώστια`,`مرض/ علـّة`,`Maladie`,`general`],
+[`Αστός`,`مدني / بورجوازي`,``,`general`],
+[`Άσυλο`,`(سياسي أو إنساني الخ.) لجوء`,`Asile`,`legal`],
+[`Ασυνόδευτος`,`شخص غير مُرافَق  (خاصة فيما يتعلق بالقصر الغير مَصحُوبين مِن قِبَلِ أبويهم)`,`Non- accompagné`,`general`],
+[`Ασφάλεια`,`أمْن/ تأمين`,`la sécurité`,`general`],
+[`Ασφαλής`,`(يتميز بالأمان والسلامة) آمِن`,``,`emergency`],
+[`Ασφαλιστικός`,`تأميني (كل ما له علاقة بالتأمين)`,`d\\'assurance, de sûreté`,`emergency`],
+[`Ατύχημα`,`حادث`,`Accident`,`general`],
+[`Αυθεντικός`,`حقيقي / أصيل / أصلي (غير مزيف)`,`authentique, vrai`,`general`],
+[`Αυθυποβολή`,`الإيحاء الذاتي`,`autosuggestion.`,`general`],
+[`Αϋπνία`,`أرق`,`insomnie`,`medical`],
+[`Άυπνος`,`سهران/ يقظ`,`ne pas avoir dormi`,`general`],
+[`Αυτί/ Αυτιά`,`(جهاز السمع لدى الإنسان والحيوان) آذان/ أذن`,`Oreille (s)`,`general`],
+[`Αυτοπροσώπως`,`شخصياً / بشكل شخصي (دون تكليف شخص آخر لينوب عن صاحب الشأن أو يمثله)`,`en personne`,`general`],
+[`Αυτόπτης (μάρτυρας)`,`عيان شاهد`,`Témoin oculaire`,`general`],
+[`Αυτοψία`,`تشريح (لمعرفة سبب الوفاة) / تحقيق (في مكان الجريمة الخ)`,`Autopsie`,`general`],
+[`Αυχένας`,`مؤخرة العنق / قفا`,`Nuque, Col`,`general`],
+[`Αφή`,`(حاسّة) لـَمس`,`Toucher (le), contact`,`general`],
+[`Άφιξη`,`وصول (عكس مغادرة)`,`arrivée`,`general`],
+[`Βάρκα`,`مركب`,`Barque`,`general`],
+[`Βασανιστήρια`,`تعذيب`,`Torture`,`general`],
+[`Βάση`,`قاعدة /أساس`,`base`,`general`],
+[`Βάσιμος`,`ثابت/ مؤكـّد/ حقائق`,`fondé (e)`,`general`],
+[`Βέβαιος`,`متأكد/ واثق/ كامل بشكل مقتنع`,`certain`,`general`],
+[`Βεβαιώνω`,`اؤكد/ أشهد`,`affirmer, garantir`,`general`],
+[`Βεβαίωση`,`تصديق/ شهادة`,`attestation`,`general`],
+[`Βία`,`عنف`,`Violence`,`general`],
+[`Βιάζω`,`أجبر/ أغتصب`,`Violer`,`general`],
+[`Βίαιος`,`عنيف`,`Violent`,`general`],
+[`Βιασμός`,`إجبار/ اغتصاب`,`Viol`,`general`],
+[`Βιαστής`,`من يقوم بالاغتصاب))مُغتصب`,`violeur`,`general`],
+[`Βιομετρία`,`القياسات الحيوية: ـدراسة الصفات التي تميّز إنسانا أو حيوانا عن غيره من نفس النوع، مثل البصمات والملا`,`biométrie`,`general`],
+[`Βιομετρικά χαρακτηριστικά`,`الصفات الحيوية (الملامح الحيوية التي تميز فردا ما عن  غيره)`,`caractéristiques biométriques`,`general`],
+[`Βλάβη`,`عطل / تلف / ضرر`,`panne, dommage, traumatisme, blessure`,`general`],
+[`Βολή`,`رمية / (ناري سلاح من) طلقة`,`cuisson`,`general`],
+[`Βόλι`,`رصاصة  /طلقة`,`auditeur`,`general`],
+[`Βόμβα`,`قنبلة`,`Bombe`,`general`],
+[`Βομβαρδισμός`,`(.أو المدفعية الخ بالقنابل) قصف`,`Bombardement`,`general`],
+[`Βόρεια`,`(الشمال باتجاه) شمالاً`,`Au nord`,`general`],
+[`Βοσκός`,`راعي`,`berger`,`general`],
+[`Βουδισμός/`,`بوذية (الديانة البوذية)`,``,`general`],
+[`Βουδιστής`,`بوذي`,`bouddhiste`,`general`],
+[`Βουλευτής`,`عضو بالبرلمان/نائب بمجلس الشعب`,`parlementaire,  député, membre du Parlement`,`general`],
+[`Βούληση`,`إرادة`,`volonté`,`general`],
+[`Βράχος`,`صخرة / حجر كبير`,`rocher, roc, roche`,`general`],
+[`Βραχώδης`,`صخري/ حجري`,`rocheux`,`general`],
+[`Βρέφος`,`رضيع`,`nourrisson; bébé`,`general`],
+[`Βυθίζω`,`أغرّق/ أغطـّس`,``,`general`],
+[`Βυθός`,`(البحر، البحيرة، الوادي) قاع`,`fond`,`general`],
+[`Γάγγραινα`,`غنغرينا  (موت وتعفن اللحم الحي في عضو من أعضاء الإنسان)`,`Gangrène`,`general`],
+[`Γενοκτονία`,`/ إبادة التطهیر العرقي`,`génocide`,`general`],
+[`Γεύση`,`طعم/ تذوق`,`Goût`,`general`],
+[`Γιατρός (Ιατρός)`,`طبيب/ دكتور`,`Docteur, Médecin`,`medical`],
+[`Γλώσσα`,`لغة/ لسان`,`Langue`,`general`],
+[`Γνωμοδότηση`,`مشورة / رأي (من قبل هيئة رسمية   متخصصة مثل المحاكم أو المستشفيات.. الخ)`,`consultation, opinion`,`general`],
+[`Γυμνός/ Γυμνή/ Γυμνό`,`عريان/ عريانة`,`Nu (e)`,`general`],
+[`Δακτυλικά Αποτυπώματα`,`بصمات الأصابع`,`Empreintes digitales`,`general`],
+[`Δάκτυλο/ Δάκτυλα`,`أصبع/ أصابع`,`Doigt(s)`,`general`],
+[`Δακτυλοσκόπηση`,`أخذ بصمات الأصابع / فحص طبي في فتحات الجسد بالأصابع`,`Le fait de prendre les empreintes digitales`,`general`],
+[`Δάσκαλος`,`معلـّم/ مدرس`,`Enseignant`,`general`],
+[`Δεοντολογία`,`أخلاق المنهة`,`Déontologie`,`general`],
+[`Δέρμα`,`جلد`,`Peau`,`general`],
+[`Δημοκρατία`,`جمهورية/ديمقراطية`,`Démocratie`,`general`],
+[`Δημόσια Υπηρεσία`,`دوائر عامة (إدارة تقديم خدمات للعموم)`,`service public`,`admin`],
+[`Δημόσιος Κατήγορος`,`المدّعي  العام`,`procureur général, procureur de la république`,`general`],
+[`Δημοτικό`,`إبتدائية (مدرسة)/ كل ما له علاقة بالشئون البلدية`,`Primaire, communal`,`general`],
+[`Διαβατήριο`,`جواز سفر`,`Passeport`,`general`],
+[`Διαδήλωση`,`مظاهرة`,`manifestation`,`general`],
+[`Διαδικασία`,`إجراء (إداري أو قضائي الخ.)`,`procédure`,`admin`],
+[`Διάδοχος`,`وريث`,`Successeur`,`general`],
+[`Διαδρομή`,`رحلة/ طريق/ مسافة`,`Parcours/parcours (professionnel) / trajet (voyage`,`general`],
+[`Διακίνηση`,`تهريب البشر`,`migration`,`general`],
+[`Διακινητής/Δουλέμπορος`,`مهرب بشر`,`trafiquant`,`general`],
+[`Διάκριση`,`تمييز`,`discrimination`,`general`],
+[`Διάλεκτος`,`لهجة`,`dialecte`,`general`],
+[`Διάλογος`,`حوار/ نقاش`,`Dialogue`,`general`],
+[`Διαμαρτυρία`,`إحتجاج`,`manifestation, protestation`,`general`],
+[`Διαμαρτύρομαι`,`أحتج / أعترض`,`protester`,`general`],
+[`Διαμένω/Διαμονή`,`أقيم/ إقامة`,`Séjourner, Habiter, Demeurer/Séjour`,`general`],
+[`Διαμεσολαβητής`,`وسيط`,`Médiateur`,`general`],
+[`Διαμεσολαβώ`,`أتوسط (أقوم بالوساطة بين طرفين)/ أُوفـّق (بين متخاصمين)`,`intervenir`,`general`],
+[`Διαπιστώνω`,`أتحقق أو أتأكد (من صحة شيء ماء)`,`constater`,`general`],
+[`Διαπίστωση`,`تأكـّد/ تحقـّق`,`constatation`,`general`],
+[`Διάρροια`,`إسهال`,`Diarrhée`,`general`],
+[`Διασφαλίζω`,`أضمن / أكفل`,`assurer`,`emergency`],
+[`Διασχίζω`,`أعبر / أجتاز`,`traverser`,`general`],
+[`Διαταγή`,`أمر (رسمي عادة)`,`commandement, ordre`,`general`],
+[`Διάταγμα`,`مرسوم`,`Décret`,`general`],
+[`Διάταξη`,`فقرة (من فقرات مادة قانونية)`,`disposition`,`general`],
+[`Διαφθορά`,`فساد`,`Corruption`,`general`],
+[`Διαχειρίζομαι`,`أدير (أشرف على إدارة شيء ما)`,`Gérer, Administrer`,`general`],
+[`Διαχείριση`,`إدارة`,`Gestion`,`general`],
+[`Διεθνή/Διεθνές/Διεθνώς`,`دولية/ دولي/ دولياً`,`International(e)`,`general`],
+[`Διέπω/ -ομαι`,`أسيطر (أتحكم، أنظـّم) / يُتحكم فيّ أو يسيطر عليّ`,`englober,régir`,`general`],
+[`Διερμηνεία/ Διερμηνέας`,`ترجمة/ مترجم (فوري)`,`Interprétation/Interprète`,`general`],
+[`Δίκαιο/Δίκιο`,`حق/ قانون`,`Droit`,`general`],
+[`Δικαιολογημένος φόβος δίωξης`,`خوف مُبرر من القمع`,`Peur d’une poursuite justifiable,, /craindre avec raison d\\'être persécuté (e)`,`legal`],
+[`Δικαιολογία`,`تبرير`,`Justification, excuse`,`general`],
+[`Δικαίωμα`,`حق`,`Droit`,`general`],
+[`Δικαστήριο`,`محكمة`,`Tribunal`,`legal`],
+[`Δικαστής`,`قاضي`,`juge`,`legal`],
+[`Δικαστικό Σώμα`,`الهيئة القضائية`,`organe judiciaire`,`legal`],
+[`Δικηγόρος (Νομικός)`,`محامي أو محامية/ رجل أو سيدة قانون`,`Avocat (Juriste)`,`general`],
+[`Δικτατορία`,`ديكتاتورية/ نظام قمعي`,`dictature`,`general`],
+[`Διοικητής`,`حاكم/مدير/قائد`,`administrateur`,`general`],
+[`Διοικητικός`,`إداري`,`administratif`,`general`],
+[`Δίωξη`,`قمع/ ملاحقة`,`Poursuite`,`legal`],
+[`Δολοφονία`,`إغتيال/ قتل`,`Meurtre, assassinat`,`general`],
+[`Δολοφόνος`,`قاتل`,`Assassin, Meurtrier`,`general`],
+[`Δουλέμπορος`,`مهرّب بشر /تاجر عبيد`,`Trafiquant d’esclaves`,`general`],
+[`Δραστηριότητα`,`نشاط`,`activité`,`general`],
+[`Δρομολόγιο`,`خط السير`,`Itinéraire`,`general`],
+[`Δυσκοιλιότητα`,`إمساك`,`Constipation`,`general`],
+[`Δύσπνοια`,`ضيق تنفس`,`Etouffement, suffocation`,`general`],
+[`Δυτικά`,`غرباٌ/بإتجاه الغرب`,`A l’ouest`,`general`],
+[`Δωροδοκία`,`رشوة`,`corruption`,`general`],
+[`Έγγαμος`,`متزوج`,`marié`,`general`],
+[`Έγγραφο/ Έγγραφα`,`وثيقة/ وثائق`,`Document(s)`,`legal`],
+[`Έγκαιρος/ Έγκαιρη`,`فعال/ ساري المفعول/ صالح`,`A temps`,`general`],
+[`Εγκαταλείπω`,`أغادر/ أترك/ أهجر`,`Abandonner, quitter`,`general`],
+[`Εγκατάλειψη`,`مغادرة/ ترك`,`Abandon`,`general`],
+[`Εγκεφαλικό (επεισόδιο)`,`سكتة دماغية`,`Crise cérébrale/attaque cérébrale / (crise cardiaque)`,`general`],
+[`Εγκέφαλος`,`مخ/دماغ`,`Cerveau`,`general`],
+[`Εγκλεισμός`,`سجن/ حبس`,`Réclusion, internement, claustration`,`general`],
+[`Έγκλημα`,`جريمة`,`crime`,`general`],
+[`Εγκληματολογικά εργαστήρια`,`معامل /مخابرالبحث الجنائي`,`laboratoire criminel`,`general`],
+[`Εγκρίνω`,`أوافق`,`Approuver, agréer`,`general`],
+[`Έγκριση`,`موافقة`,`Cautionnement, homologation`,`general`],
+[`Εγκύκλιος`,`تعميم (رسالة أو منشور بها تعليمات أو معلومات موجهة إلى عدد كبير من     الأشخاص أو الجهات)`,`Circulaire`,`general`],
+[`Εγκυμοσύνη`,`حمل (حالة أو فترة الحمل لدى المرأة)`,`gestation, grossesse`,`general`],
+[`Έγκυος`,`إمرأة حامل`,`enceinte`,`general`],
+[`Εγχείριση`,`عملية جراحية`,`opération, chirurgie`,`general`],
+[`Έδαφος`,`أرض/ تراب`,`Sol, terrain, territoire`,`general`],
+[`Εθελοντής`,`متطوّع`,`Volontaire`,`general`],
+[`Εθελοντικά`,`تطوعاً`,`Volontairement`,`general`],
+[`Εθελοντισμός`,`تطوع (القيام بعمل ذي فائدة عامة دون مقابل)`,`bénévolat,  volontarisme`,`general`],
+[`Εθελόντρια`,`متطوّعة`,`volontaire`,`general`],
+[`Έθιμο`,`عادة/ تقليد`,`Coutume, rite`,`general`],
+[`Εθιμοτυπικός`,`رسمي`,`Protocolaire`,`general`],
+[`Εθνικότητα`,`جنسية/ قومية`,`Nationality`,`general`],
+[`Έθνος/Εθνικό`,`أمّة/ قومي`,`Nation /national`,`general`],
+[`Εθνότητα`,`جنسية / قومية (الإنتماء لعرق أو مجموعة    بشرية معينة)`,`groupe ethnique`,`general`],
+[`Εθνοτικός`,`قومي / عرقي`,`ethnique`,`general`],
+[`Εισαγγελέας`,`مدعي عام`,`Procureur`,`general`],
+[`Είσοδος`,`دخول/ مدخل`,`entrée`,`general`],
+[`Έκβαση`,`نتيجة/ قرار`,`issue, résultat, dénouement`,`general`],
+[`Εκβιάζω`,`أبتز (أمارس الإبتزاز)`,`faire du chantage`,`general`],
+[`Εκβιασμός`,`إبتزاز/ تهديد`,`Chantage, contrainte`,`general`],
+[`Έκθεση`,`تقرير/ إنشاء`,`Exposition, Rapport`,`general`],
+[`Εκπροσώπηση`,`تمثيل`,`Représentation`,`general`],
+[`Εκπρόσωπος`,`مندوب/ ممثل`,`Représentant`,`general`],
+[`Εκπροσωπούμαι`,`يمثلني/ ينوب عنـّي (شخص آخر)`,`Etre représenté`,`general`],
+[`Εκπροσωπώ`,`أمثـّل/ أنوب عن (شخص ما)`,`Représenter`,`general`],
+[`Εκτέλεση`,`تنفيذ (عمل أو حكم)`,`Exécution`,`general`],
+[`Εκτελεστικό απόσπασμα`,`فرقة إعدام (بالرصاص)`,`Peloton d’exécution`,`general`],
+[`Ελευθερία`,`حرّية`,`Liberté, indépendance`,`general`],
+[`Ελευθερία κυκλοφορίας`,`حرّية التنقل/حرية الحركة`,`Liberté de circulation`,`general`],
+[`Έλκος (στομάχου)`,`قرحة (المعدة)`,`Ulcère`,`general`],
+[`Εμετός`,`قيء`,`Vomissement`,`general`],
+[`Εμπορία ανθρώπων (trafficking)`,`تهريب البشر (تجارة البشر)`,`Trafic d’humains`,`general`],
+[`Έμφραγμα`,`نوبة قلبية`,`Infractus`,`general`],
+[`Εμφύλιος`,`حرب أهلية`,`Civil`,`general`],
+[`Εναρμόνιση`,`توافق`,`harmonisation`,`general`],
+[`Ενήλικος`,`بالغ/ راشد`,`Majeur`,`general`],
+[`Ενημερωτικός, -η, -ο`,`إعلامي/ إخباري/ معلوماتي`,`informatif-informative`,`general`],
+[`Ένοπλες Δυνάμεις`,`القوات المسلحة`,`forces armées`,`general`],
+[`Ένταλμα`,`أمر (قضائي)`,`mandat`,`general`],
+[`Ένταλμα σύλληψης`,`أمر بإلقاء القبض/ أمر بالإعتقال`,`mandat d’arrêt`,`general`],
+[`Ένταξη`,`دمج/ إدماج/ إدخال`,`Adhésion ,insertion + entrée`,`general`],
+[`Έντερα`,`أمعاء/ مصارين`,`Intestins`,`general`],
+[`Εντολή`,`أمر (من رئيس إلى مرؤوس)`,`Consigne, ordre`,`general`],
+[`Εξαναγκάζομαι`,`أجُبَر (من قِبَلِ شخصا ما)/ اُجبر (يتم إجباري من قِبَلِ شخصٍ آخر)`,`être astreint`,`general`],
+[`Εξαναγκάζω`,`أجبر (أقوم بإجبار شخص آخر على القيام بعمل ما)`,`Forcer, contraindre`,`general`],
+[`Εξαναγκασμός`,`إجبار/ إكراه`,`Contrainte,coercition`,`general`],
+[`Εξαρτώ`,`أعلـّق أو أربط حدوث شيء ما على وجود شيء آخر (النجاح على الجد في العمل)`,`faire dépendre de`,`general`],
+[`Εξαρτώμαι`,`أعتمد على/ أتبع/ أدمن (مادة ما)`,`dépendre`,`general`],
+[`Εξαρτώμενος`,`من يعتمد في معيشته على شخص أخر/ المدمن`,`dépendant`,`general`],
+[`Εξαρτώμενος, -η, -ο`,`مُعتمِد (في معيشته أو تصرفاته الخ.)/ مُدمِن`,`dépendant-e`,`general`],
+[`Εξασφαλίζω`,`أضمن/ أكفل`,`Assurer, garantir`,`emergency`],
+[`Εξασφάλιση`,`ضمان/ كفالة`,`Garantie, assurance, mise en sûreté`,`general`],
+[`Εξεταζόμενος`,`مَفحُوص/ مُمتحَن (الشخص الذي يتم فحصه أواختباره`,`L’examiné`,`general`],
+[`Εξετάζω`,`أفحص/ أختبر/ أمتحن`,`Examiner`,`general`],
+[`Εξέταση`,`فحص/ إختبار`,`Examen`,`medical`],
+[`Εξευτελίζω`,`أذل (أهين)`,`humilier`,`general`],
+[`Εξευτελιστικός`,`مهين/تحقيري/ مُذل`,`humiliant`,`general`],
+[`Έξοδος`,`خروج/ مَخرج`,`Sortie`,`general`],
+[`Εξουσία`,`سُلطة`,`Pouvoir`,`general`],
+[`Εξωτερικό`,`الخارج`,`Extérieur`,`general`],
+[`Επάγγελμα`,`مهنة`,`Métier,profession`,`general`],
+[`Επαναπατρισμός`,`إعادة الى الوطن الأم`,`Retour au pays/rapatriement`,`general`],
+[`Επαναπροώθηση`,`إعادة إلى الوراء (إلى المكان الذي جاء منه الشخص)`,`refoulement`,`legal`],
+[`Επιδίδομαι`,`أهتمّ (أعطي اهتماما خاصا لمسألة ما)`,`S’adonner`,`general`],
+[`Επιδίδω`,`أسلـّم/ أنقل`,`Livrer, remettre`,`general`],
+[`Επίδοση`,`تسليم/ نقل/ اداء`,`Performance`,`general`],
+[`Επιθυμία`,`رغبة`,`Souhait, désir`,`general`],
+[`Επιθυμώ`,`أرغب`,`Souhaiter, désirer`,`general`],
+[`Επικαλούμαι`,`أستشهد بـ / أدعي صحة أمر ما`,`invoquer`,`general`],
+[`Επικύρωση`,`إعتماد (تصديق على صحة وثيقة ما)`,`validation, ratification, homologation`,`general`],
+[`Επίλογος`,`خاتمة`,`Epilogue , conclusion`,`general`],
+[`Επινόηση`,`إختراع/ تلفيق`,`Imagination , invention`,`general`],
+[`Επινοώ`,`أخترع/ اُلفـّق`,`Imaginer, inventer`,`general`],
+[`Επιπλοκή, -ές`,`تعقيد/ تعقيدات/ مضاعفات`,`complication`,`general`],
+[`Επιστρέφω`,`أعود/ أرجع`,`Retourner, rentrer, renvoyer`,`general`],
+[`Επιστροφή`,`عودة`,`Retour`,`general`],
+[`Επιτρέπω`,`أسمح`,`Autoriser`,`admin`],
+[`Επιτροπεία`,`وصاية`,`Tutelle`,`admin`],
+[`Επιτροπή`,`لجنة`,`Comité, commission`,`admin`],
+[`Επίτροπος`,`وصي/أمين/ولي أمر`,`Commissaire`,`general`],
+[`Επιχορήγηση`,`تمويل`,`Subvention,`,`general`],
+[`Εσωτερικό`,`داخل`,`Intérieur`,`general`],
+[`Εύλογος (χρόνος)`,`معقول/ مناسب (زمن)`,`Juste, raisonnable (temps)`,`general`],
+[`Έφεση`,`مع وقف التنفيذ`,`appel`,`general`],
+[`Εφοδιάζω`,`أزوّد/ أمدّ/ أجهّز`,`équiper, approvisionner, ravitailler, munir (de)`,`general`],
+[`Εφοδιασμός`,`تزويد/ إمداد/ تجهيز`,`équipement, approvisionnement, ravitaillement`,`general`],
+[`Εχεμύθεια`,`المحافظة على السريّة/ كتمان`,`Discretion`,`general`],
+[`Εχέμυθος`,`مُحافظ على السرية (الإلتزم بالمحافظة على سريّة المعلومات)`,`discret`,`general`],
+[`Ζάλη`,`دوخة/ دوار`,`Vertige`,`general`],
+[`Ζαλίζομαι`,`أدوخ (أشعر بالدوار)`,`Avoir la tête qui tourne`,`general`],
+[`Ζαλίζω`,`أزعج/ أربك/ أسبب دواراً أو دوخة (لأحد ما)`,`Etourdir`,`general`],
+[`Ζευγάρι`,`زوج (إثنان)`,`Paire, couple`,`general`],
+[`Ζήλος`,`حماس/ تحمّس`,`Zèle , ardeur`,`general`],
+[`Ζημία`,`ضرر/خسارة`,`Dégât, perte`,`general`],
+[`Ζημιώνομαι`,`اتضرر`,`Perdre`,`general`],
+[`Ζημιώνω`,`أضرّ/ أوذي (أتسبب في ضرر)`,`Nuire, faire du tort à`,`general`],
+[`Ζωή`,`حياة`,`Vie`,`general`],
+[`Ζωηρός`,`نشيط  (مفعم بالحياة)`,`Vif, turbulent`,`general`],
+[`Ζώνη`,`حزام / زنـّار`,`Ceinture, zone`,`general`],
+[`Ζώνομαι`,`أتحزّم`,`Ceindre`,`general`],
+[`Ζωντανός`,`حيّ`,`Vivant`,`general`],
+[`Ζωροαστρισμός/ Ζωροάστρης`,`الديانة الزراديشتيّة / زراديشتي`,`zoroastrisme`,`general`],
+[`Ζωστήρας/ Ζωστήρα`,`حزام`,``,`general`],
+[`Ηθική (Εντιμότητα)`,`أخلاق (نزاهة)`,`Honnêteté,loyauté`,`general`],
+[`Ηθικό`,`أخلاقى`,`le moral`,`general`],
+[`Ηθικός`,`أخلاقي`,`Moral, ethique`,`general`],
+[`Ήθος`,`سلوك/ طبيعة (الشخص)`,`Moeurs,moralité,caractère`,`general`],
+[`Θαλασσοταραχή (Φουρτούνα)`,`عاصفة بحرية`,`Houle, grosse mer`,`general`],
+[`Θανατική ποινή`,`عقوبة الإعدام`,`peine de mort`,`general`],
+[`Θάνατος`,`موت/ وفاة`,`Mort ,décès`,`general`],
+[`Θεώρηση`,`تأشيرة (فيزا)`,`visa`,`general`],
+[`Θεώρηση εισόδου`,`تأشيرة دخول (فيزة دخول إلى بلد ما)`,`visa d’entrée`,`general`],
+[`Θήλυ/ Θηλυκό`,`أنثى/مؤنث`,``,`general`],
+[`Θητεία (στρατιωτική θητεία)`,`مدة الخدمة (الخدمة العسكرية)`,`Mandat, Service (militaire)`,`general`],
+[`Θραύσμα`,`شظية`,`Bris`,`general`],
+[`Θραύσματα`,`شظايا`,`fragments/les débris`,`general`],
+[`Θύμα`,`ضحيّة`,`Victime`,`general`],
+[`Θύτης`,`الجاني/ مرتكب الجريمة`,`agresseur`,`general`],
+[`Ιατροδικαστής`,`طبيب شرعي`,`Médecin légiste`,`legal`],
+[`Ιατρός (Γιατρός)`,`طبيب/ دكتور`,`Médecin (docteur)`,`medical`],
+[`Ιδεολογία`,`أيديولوجيا (مذهب سياسي أو إجتماعي أو ديني.. الخ)`,`Idéologie`,`general`],
+[`Ιερέας (Παπάς)`,`قسيّس/ كاهن`,`Prêtre, abbé, curé`,`general`],
+[`Ιθαγένεια`,`الجنسية`,`Citoyenneté`,`general`],
+[`Ινδουισμός/ Ινδουιστής`,`الديانة الهندوسية/هندوسي`,`hindouisme`,`general`],
+[`Ισλάμ/ Μουσουλμάνος`,`الديانة الإسلامية/مسلم`,`Islam, musulman`,`general`],
+[`Ισχυρίζομαι`,`أؤكد/ أدّعي`,`Prétendre`,`general`],
+[`Ισχυρισμός`,`إدعاء (إدعاءات)/ تأكيد (تأكيدات)`,`Allégation`,`general`],
+[`Καθεστώς`,`نظام (سياسي)/ وضع`,`Régime`,`legal`],
+[`Καθηγητής`,`أستاذ/ معلـّم`,`Professeur`,`general`],
+[`Καθορίζω`,`أحدد / أعيّن`,`préciser`,`general`],
+[`Κακομεταχείριση`,`سوء المعاملة`,``,`general`],
+[`Καλοκαίρι`,`صيف`,`Eté`,`general`],
+[`Κανονισμός`,`تنظيم/ ترتيب / النظام الداخلي لمؤسسة أو هيئة ما`,`règlement,  réglementation`,`general`],
+[`Καράβι (Πλοίο)`,`مركب (سفينة)`,`Bâteau`,`general`],
+[`Κατάγομαι`,`أنحدر من (أسرة أو بلد الخ.)`,`descendre, provenir`,`general`],
+[`Καταγραφή`,`تسجيل (في سجل أو دفتر أو قائمة الخ.)`,`enregistrement`,`general`],
+[`Καταγράφω`,`أدرج / أسجّل (في سجل أو قائمة.. الخ)`,`enregistrer`,`general`],
+[`Καταγωγή`,`أصل/ منشأ/ نسَب`,`origine, provenance`,`general`],
+[`Καταδίδω`,`أبلـّغ عن/ أشي (وشاية)`,`Dénoncer, signaler`,`general`],
+[`Καταδικάζομαι`,`اُدان (أكون أنا موضع إدانة أو شجب)`,`Etre condamné`,`general`],
+[`Καταδικάζω`,`أشجب/ أدين`,`Condamner`,`general`],
+[`Καταδίκη`,`شجب/ إدانة (حكم قضائي بالإدانة)`,`Condamnation`,`general`],
+[`Καταζητούμαι`,`مطلوب`,`Etre recherché, poursuivi`,`general`],
+[`Καταζητούμενος`,`مطلوب (من قبل السلطات عادة)`,`personne recherchée`,`general`],
+[`Καταζητώ`,`ألاحق/ أطارد/ أتعقب (شخصا ما لاعتقاله)`,`rechercher, poursuivre`,`general`],
+[`Κατάθεση`,`إدلاء (بشهادة او معلومات)`,`Dépôt`,`general`],
+[`Καταθέτω`,`أدلي (بشهادة او معلومات)`,`Déposer`,`general`],
+[`Κατάθλιψη`,`اكتئاب`,`dépression`,`medical`],
+[`Καταλληλότητα`,`تناسب`,`opportunité`,`general`],
+[`Κατανόηση`,`تفهم/ادراك`,`empathie`,`general`],
+[`Κατανοώ`,`أفهم / أدرك`,`voir,  comprendre`,`general`],
+[`Κατασκοπεία`,`جاسوسية`,`Espionnage`,`general`],
+[`Κατασκοπεύω`,`أتجسس`,`Espionner`,`general`],
+[`Κατάσκοπος`,`جاسوس`,`Espion`,`general`],
+[`Κατάταξη`,`تصنيف/ ترتيب/ تجنيد (ضم شخص ما إلى الجيش)`,`Enregistrement, classement, engagement, enrôlement (de soldats)`,`general`],
+[`Κατατάσσομαι (κατατάχθηκα στον στρατό)`,`أتجنـّد/ ألتحق بالخدمة العسكرية`,``,`general`],
+[`Κατατάσσω`,`أجنـّد/ أضم (أقوم بضمّ أو تجنيد شخص ما لمنظمة عسكرية أو سياسية)`,`Classer, ranger, incorporer, + enrôler, enregistrer (des soldats)`,`general`],
+[`Καταφύγιο`,`ملجأ / مخبأ / مأوى`,`refuge,  couvert, réserve`,`general`],
+[`Κατάχρηση`,`سوء الاستخدام`,`Abus, excès`,`general`],
+[`Κατάχρηση Εξουσίας`,`سوء استخدام السلطة (ظلم)`,`Abus de pouvoir`,`general`],
+[`Καταχρηστικός`,`تعسّفي / مُفرط / مُسبب للفساد أو الأذى`,`abusif`,`general`],
+[`Καταχρώμαι`,`أختلس/ أسرق/ أسيء (إستخدام شيء ما)`,`Abuser de, spolier/ (dépouiller)`,`general`],
+[`Κατέχομαι`,`يتملـّكني (شعور أو إحساس الخ.)`,`Etre possédé`,`general`],
+[`Κατεχόμενα (εδάφη, μέρη)`,`مُحتلة (اراضي أو أماكن)`,`Territoire occupé`,`general`],
+[`Κατέχω`,`أملك`,`Posséder, détenir`,`general`],
+[`Κατοχή`,`إحتلال/ تملك/ إمتلاك`,`Possession,occupation, détention`,`general`],
+[`Κελί`,`زنزانة / غرفة من غرف السجن`,`cellule`,`general`],
+[`Κέντρο Πρώτης Υποδοχής`,`مركز استقبال أوّلي`,`Centre du premier accueil`,`general`],
+[`Κέντρο Υποδοχής`,`مركز استقبال`,`Centre d’accueil`,`general`],
+[`Κέντρο Υποδοχής/Φιλοξενίας`,`مركز استقبال/ إستضافة`,``,`general`],
+[`Κινδυνεύω`,`أتعرض للخطر`,`risquer, être en danger`,`general`],
+[`Κίνδυνος`,`خطر`,`danger, risque`,`emergency`],
+[`Κοινοποιώ`,`أعلن / أخطر (أحيط علما) / أنشر`,`Partager`,`general`],
+[`Κόμμα`,`حزب / غيبوبة`,`Virgule`,`general`],
+[`Κόμμα (πολιτικό)`,`حزب (سياسي)`,`Parti politique`,`general`],
+[`Κομμωτής/ Κομμώτρια`,`مُصفف شعر/ مُصففة شعر`,`Coiffeur (coiffeuse)`,`general`],
+[`Κοσμήματα`,`مجوهرات/ حليّ`,`bijoux`,`general`],
+[`Κοσμηματοπώλης`,`صائغ/ جواهرجي`,`Bijoutier`,`general`],
+[`Κουρέας`,`حلاق`,`Coiffeur ,barbier`,`general`],
+[`Κράτηση`,`احتجاز/ حبس`,`réservation, détention`,`legal`],
+[`Κρατητήριο`,`حبس/ سجن`,`détention`,`general`],
+[`Κράτος`,`دولة`,`État`,`general`],
+[`Κρατούμενος`,`سجين / مُعتقل`,`détenu`,`general`],
+[`Κρεμάλα/ Κρέμασμα`,`مشنقة/ شنق`,`Potence`,`general`],
+[`Κρεμάω`,`اعلـّق/ اشنق`,`Pendre, accrocher`,`general`],
+[`Κρεοπώλης`,`جزار (بائع اللحم)`,`Boucher`,`general`],
+[`Κτηνοτροφία`,`تربية الماشية (الحيوانات)                                                      تربيةتربيةتربية  الاغ`,`élevage`,`general`],
+[`Κτηνοτρόφος`,`مربّي ماشية`,`Eleveur`,`general`],
+[`Κυβέρνηση`,`حكومة`,`Gouvernement`,`general`],
+[`Κυκλοφορία`,`حركة المرور/ حركة السير/ نشر/ تدوير`,`Circulation`,`general`],
+[`Κύμα/ Κύματα`,`موجة/ امواج (البحر، اللاسلكي، الخ)`,`Vague (s)`,`general`],
+[`Λάθος`,`خطأ/ غلط`,`Faute, erreur`,`general`],
+[`Λαθροδιακινητής`,`مُهرِّب بشر`,`passeur de clandestins`,`general`],
+[`Λαός`,`شعب`,`Peuple, population`,`general`],
+[`Λειτούργημα`,`دور/ مهمّة (مجموعة المهام المطلوب تأديتها من شخص أو آلة الخ.)`,`Fonction, service`,`general`],
+[`Λειτουργία`,`وظيفة/ عمل (شخص أو آلة الخ.)`,`Fonctionnement, liturgie`,`general`],
+[`Λειτουργώ`,`أعمل (اؤدي عملا أو وظيفة)`,`Fonctionner`,`general`],
+[`Λιποτάκτης`,`هارب من الجندية (من الجيش)`,`Déserteur, fugitif`,`general`],
+[`Λιποτακτώ`,`أهرب من الجندية (أهرب من الجيش)`,`faire du zèle`,`general`],
+[`Λιποταξία`,`هروب من الجندية (من الجيش)`,`Désertion`,`general`],
+[`Λοχαγός`,`نقيب/ كابتن`,`Capitaine`,`general`],
+[`Λόχος`,`سَرِيّة (جيش)`,`Compagnie, bataillon`,`general`],
+[`Λύκειο`,`مدرسة ثانوية`,`Lycée`,`general`],
+[`Μανάβης`,`بائع الخضار`,`Marchand de fruits et légumes`,`general`],
+[`Μάχη`,`معركة`,`Bataille`,`general`],
+[`Μαχητής`,`محارب/ مقاتل`,`Combattant, soldat`,`general`],
+[`Μάχομαι`,`أحارب/ أقاتل (أناضل)`,`Combattre`,`general`],
+[`Μέλος, -η`,`عضو/ أعضاء (في منظمة أو حزب أو نادي/ من اعضاء الجسد)`,`membre`,`general`],
+[`Μεταβολή`,`تغيير / عودة إلى الوراء`,`modification, changement`,`general`],
+[`Μεταγενέστερος`,`لاحق / حادث فيما بعد`,`ultérieur`,`general`],
+[`Μεταδίδω`,`أنقل (معلومات)/ أذيع/ أعدي (بمرض)`,`transmettre, communiquer / contaminer`,`general`],
+[`Μεταδοτική Ασθένεια`,`مرض مُعدي`,`maladie transmissable`,`general`],
+[`Μεταδοτικός`,`معدي (مرض)/ ناقل (معرفة أو معلومات الخ.)`,`qui transmet, transmissible/ contagieux`,`general`],
+[`Μετανάστης`,`مهاجر`,`Immigré, émigré`,`legal`],
+[`Μεταφράζω`,`أترجم`,`Traduire`,`general`],
+[`Μετάφραση`,`ترجمة`,`Traduction`,`general`],
+[`Μεταχειρίζομαι`,`أعامل (شخصا ما)/ أستخدم/ أستعمل (آلة أو أداة الخ.)`,`gérer`,`general`],
+[`Μεταχείριση`,`معاملة/ استخدام/ استعمال`,`gestion`,`general`],
+[`Μη Κυβερνητική Οργάνωση (Μ.Κ.Ο.)`,`منظمة غير حكومية`,`Organisation non gouvernementale`,`general`],
+[`Μήτρα`,`رَحِم`,`uterus`,`general`],
+[`Μηχανικός`,`مهندس/ تقني`,`Mécanicien, mécanique`,`general`],
+[`Μίσος`,`كراهية/ حقد`,`Haine`,`general`],
+[`Μοδίστρα (Ράφτρα)`,`خيّاطة (خيّاطة الثياب)`,`couturier - couturière`,`general`],
+[`Μονάδα`,`وحدة (قياس أو تصنيف)`,`unité, section`,`general`],
+[`Μονάδα Στρατιωτική`,`وحدة عسكرية`,`unité militaire`,`general`],
+[`Μορφάζω`,`أكشّر`,`Grimacer / faire des grimaces`,`general`],
+[`Μορφασμός`,`تكشير/ تكشيرة  (التغيير المتعمد لملامح الوجه)`,`Grimace`,`general`],
+[`Μπακάλης`,`بقـّال`,`Epicier`,`general`],
+[`Νάρκη`,`لُغم`,`mine`,`general`],
+[`Ναρκοπέδιο`,`حقل ألغام`,`champ de mines`,`general`],
+[`Ναυτικός`,`بحّار/بحري`,`Marin , naval`,`general`],
+[`Νεκρός/ Νεκρή`,`ميّت/ ميّتة`,`Mort(e)`,`general`],
+[`Νεύμα`,`إشارة/ ايماءة`,`Signe`,`general`],
+[`Νόημα`,`معنى`,`Sens`,`general`],
+[`Νομικός (Δικηγόρος)`,`مستشار قانوني ،حقوقي (محامي/ محامية)`,`Juriste (avocat)`,`general`],
+[`Νόμιμος`,`شرعي/ قانوني`,`Légal`,`legal`],
+[`Νόμισμα`,`عُملة`,`pièce de monnaie`,`general`],
+[`Νομοθεσία`,`تشريع/ قانون`,`Législation`,`general`],
+[`Νόμος`,`قانون`,`Loi, code`,`general`],
+[`Νομοταγής`,`مطيع للقانون`,`Soumis aux lois`,`general`],
+[`Νοσηλεύω`,`أمرّض (أقوم بتمريض شخص ما)/ أعتني (بشخص ما)`,`Hospitaliser`,`general`],
+[`Νοσοκομείο`,`مستشفى`,`Hôpital`,`medical`],
+[`Νόσος (Ασθένεια, Αρρώστεια)`,`مرض/ علـّة`,`Maladie`,`general`],
+[`Νοσταλγία`,`حنين/شوق`,`mal du pays, nostalgie`,`general`],
+[`Νόστος`,`الرجوع الى الوطن`,`Retour au pays`,`general`],
+[`Νότια`,`جنوباً (باتجاه الجنوب)`,`Sud`,`general`],
+[`Ξυλοδαρμός`,`ضرب/ جَلد بالعصا`,`Tabassage`,`general`],
+[`Ξυλοκοπώ`,`أضرب (شخصا ما)`,`rouer de coups, taper violemment, brutaliser`,`general`],
+[`Ξυλουργός`,`نجـّار`,`Charpentier`,`general`],
+[`Ομοφυλόφιλος/Ομοφυλοφιλία`,`مثليّ الجنس/ مثليّة جنسيّة`,`Homosexuel/ Homosexualité`,`general`],
+[`Όπλο`,`سلاح`,`Arme`,`general`],
+[`Όργανα`,`أعضاء (حيوية)/ الآت`,`Organe`,`general`],
+[`Οργανισμός`,`تنظيم/ منظمة`,`Organisme`,`general`],
+[`Όργανο`,`عضو (حيوي)/ آلة`,`Instrument`,`general`],
+[`Οργάνωση`,`منظمة`,`Organisation, section,formation`,`general`],
+[`Ορθός`,`صحيح / حقيقي`,`droit, normal, correct,juste`,`general`],
+[`Ορκίζομαι`,`أقسم/ أحلف`,`Jurer`,`general`],
+[`Όρκος`,`قسَم/ يمين`,`Serment`,`general`],
+[`Ορολογία`,`مصطلحات`,`Vocabulaire, terminologie, sérologie (med)`,`general`],
+[`Όρχις/ Όρχεις (πληθ.)`,`خصية / خصيتان`,`Testicules`,`general`],
+[`Ουδέτερος`,`محايد`,`Neutre`,`general`],
+[`Ουδετερότητα`,`الحيادية/ عدم الإنحياز (لطرف دون الآخر)`,`neutralité`,`general`],
+[`Ούρα`,`بول`,`Urine`,`general`],
+[`Ουρλιάζω`,`أصرخ/ أصيح`,`Hurler`,`general`],
+[`Ουρλιαχτό/ Ουρλιαχτά`,`صرخة/ صراخ (صيحة/ صياح`,`Hurlement`,`general`],
+[`Οφειλή`,`دَين (واجب الدفع)/ واجب`,`dette`,`general`],
+[`Οφείλω`,`مُلزم (أكون ملزما بسداد دين أو القيام بواجب الخ.)                                 مديون`,`devoir`,`general`],
+[`Όφελος`,`فائدة/ مصلحة`,`Profit`,`general`],
+[`Οφθαλμίατρος`,`طبيب عيون`,`Ophtalmologue`,`general`],
+[`Οφθαλμός/ Οφθαλμοί`,`عين/ عيون`,`Oeil/yeux`,`general`],
+[`Όχθη/ Όχθες`,`ضفـّة/ ضفاف أو شواطئ`,`Bord, rive, quai`,`general`],
+[`Όχλος`,`حشد/ جمهور`,`Populace , foule`,`general`],
+[`Παγανισμός/ Παγανιστής`,`وثنية/ الإشراك /المشرك / وثني`,`paganisme`,`general`],
+[`Παπάς (Ιερέας)`,`كاهن/ خوري/ قسّيس`,`Prêtre`,`general`],
+[`Παραβίαση`,`إنتهاك/ تعدّي`,`Violation`,`general`],
+[`Παραδίδομαι/παραδίνομαι`,`أستسلم/ أسلـّم نفسي`,`se rendre/ s’abandonner`,`general`],
+[`Παραδίδω/Παραδίνω`,`أسلـّم/ أعطي (شيئا لشخص ما)`,`remettre, livrer/ enseigner, donner des cours/ attribuer`,`general`],
+[`Παραίτηση`,`استقالة/ تنازل/ تخلـّي`,`Démission`,`legal`],
+[`Παραιτούμαι`,`أستقيل/ أتخلـّى / أتنازل`,`Démissionner`,`general`],
+[`Παραλαβή`,`إستلام`,`Réception`,`general`],
+[`Παραλαμβάνω`,`أستلم`,`récolter, recevoir`,`general`],
+[`Παραλείπω`,`أهمل`,`omettre, négliger, manquer à`,`general`],
+[`Παράλειψη`,`إهمال`,`omission, négligence`,`general`],
+[`Παραμονή`,`إقامة/ سكن/ اليوم أو الليلة التي تسبق مناسبة أو عيد ما`,`Séjour`,`general`],
+[`Παρανομία`,`مخالفة القانون`,`Illégalité, clandestinité`,`general`],
+[`Παράνομος`,`مخالف للقانون/ غير شرعي`,`Illégal , clandestin`,`general`],
+[`Παραπέμπω`,`أحيل (مسألة ما إلى شخص آخر، أو شخصا إلى جهة معينة.. محكمة مثلا)`,`référer, déférer, renvoyer`,`general`],
+[`Παραπλάνηση`,`تضليل/ خداع`,`fait d’égarer, d’induire en erreur, tromperie`,`general`],
+[`Παραπλανώ`,`أضلل/ أخدع`,`égarer, induire en erreur, tromper`,`general`],
+[`Παρατηρητής`,`مراقب (محايد عادة)`,`observateur, veilleur`,`general`],
+[`Πεποιθήσεις`,`قناعات/ معتقدات`,`Convictions`,`general`],
+[`Πεποίθηση`,`قناعة`,`croyance, conviction, évidence, certitude, sûreté`,`general`],
+[`Περίθαλψη`,`رعاية / عناية`,`soins de santé`,`general`],
+[`Περιορισμός`,`تقييد / تحديد`,`contrainte, restrinction`,`general`],
+[`Περιουσία`,`ثروة / ممتلكات`,`propriété`,`general`],
+[`Περιστατικό`,`حالة/ حدث/ حادث`,`incident`,`general`],
+[`Πιστοποιητικό`,`شهادة )كتابية رسمية( / وثيقة`,`certificat`,`general`],
+[`Πλαστό`,`مزوّر/ مزيّف`,`Faux`,`general`],
+[`Πληγή (Τραύμα)`,`جرح (إصابة)`,`Blessure`,`medical`],
+[`Πληροφορίες`,`معلومات`,`Informations`,`general`],
+[`Πλοίαρχος`,`قبطان/ ربّان سفينة`,`Commandant , capitaine`,`admin`],
+[`Πλοίο/ Καράβι`,`سفينة/ مركب`,`Bateau`,`general`],
+[`Ποινή`,`عقوبة قضائية/ عقوبة جنائية`,`Peine, , châtiment`,`general`],
+[`Ποινικό`,`جنائي (عمل يقع تحت طائلة قانون العقوبات)`,`Pénal`,`general`],
+[`Ποινικό αδίκημα`,`جريمة جنائية`,`délit pénal`,`general`],
+[`Πόλεμος`,`حرب`,`Guerre`,`general`],
+[`Πολίτης`,`مواطن`,`Citoyen`,`general`],
+[`Πολιτική`,`سياسة`,`Politique`,`general`],
+[`Πολιτικός`,`سياسي`,`Politique, civil (adj) / un homme politique, un civil`,`general`],
+[`Πολιτικός Μηχανικός`,`مهندس مدني`,`ingénieur civil`,`general`],
+[`Πορεία (διαδήλωση)`,`مسيرة إحتجاجية / مظاهرة / طريق سير`,`manifestation`,`general`],
+[`Πόρνη`,`عاهرة/ مومس`,`Prostituée`,`general`],
+[`Πρεσβεία`,`سفارة`,`Ambassade`,`general`],
+[`Πρόβλεψη`,`توقع`,`prédiction,prévision`,`general`],
+[`Προεδρικό Διάταγμα (Π.Δ.)`,`مرسوم رئاسي`,`Décret Présidentiel (D.P.)`,`general`],
+[`Πρόεδρος`,`رئيس`,`Président`,`general`],
+[`Προθεσμία`,`مهلة /موعد نهائي (التاريخ الأخير للقيام بإحراء ما)`,`délai`,`general`],
+[`Προκατάληψη/`,`تحيّز / حكم مسبق / شعور مسبق بالعداء أو الكراهية   مسبق غير مبرر بالعداء أو الكراهية`,``,`general`],
+[`Προκαταρκτικός, -ή, -ο`,`تمهيدي/ إعدادي (إعدادية/ تمهيدية)`,`préliminaire`,`general`],
+[`προκατειλημμένος`,`شخص لديه حكم مسبق(راْي مسبق)`,`partial, préoccupé`,`general`],
+[`Πρόληψη`,`وقاية/ إحتراز/ إحتياط (تحوّط)/ إيمان بالخرافات/ تحامل`,`prévention/ superstition`,`general`],
+[`Προμήθειες`,`تموينات / مستلزمات`,`approvisionnements`,`general`],
+[`Προξενείο/ Προξενική Αρχή`,`قنصلية / هيئة قنصلية`,`consulat, représentation consulaire`,`admin`],
+[`Πρόσβαση`,`دخول (اتصال)`,`Accès, Voie d’accès, approche`,`general`],
+[`Προσδιορίζω`,`أعين/ أحدّد/ أعرّف (أعطي تعريفا لمسألة ما)`,`déterminer, qualifier`,`general`],
+[`Πρόσκληση`,`دعوة`,`Invitation,convocation`,`general`],
+[`Προσκομίζω`,`أجلب / أقدم / أوفر / أحضر / أرفق`,`présenter, remettre`,`general`],
+[`Προσόν`,`مؤهّل / كفاءة`,`qualification`,`general`],
+[`Προστασία`,`حماية`,`Protection`,`legal`],
+[`Πρόστιμο`,`غرامة/ مخالفة`,`Amende, contravention`,`general`],
+[`Προσφεύγω`,`ألجأ/ التجئ`,`Recourir`,`general`],
+[`Πρόσφυγας`,`لاجئ`,`Réfugié`,`legal`],
+[`Προσφυγή`,`استئناف/ طعن`,`Recours`,`general`],
+[`Προσωπικό (το)`,`المَلاك/ الكادر (مجموعة الموظفين العاملين في إدارة أو محل ما)`,`le personnel`,`general`],
+[`Προσωπικο ασφαλειας`,`موظفي حراسة`,`personnel de sûreté`,`emergency`],
+[`Προσωπικός, -η, -ο`,`شخصي/ شخصية (شيء يخص شخصاً بعينه)`,`personnel -personnelle`,`general`],
+[`Πρωθυπουργός`,`رئيس وزراء`,`Premier ministre`,`admin`],
+[`Πρωτοβάθμιος`,`أوّلي / ابتدائي / من المرحلة أو المستوى الأول`,`primaire`,`general`],
+[`Πρωτόκολλο`,`رقم سجلي`,`Protocole`,`general`],
+[`Πτώμα`,`جثة`,`cadavre`,`general`],
+[`Πυροβολισμός`,`طلق ناري / إطلاق نار`,`coup de feu`,`general`],
+[`Πυροβολώ`,`أطلق النار`,`Tirer, faire feu`,`general`],
+[`Ράβδος/ Ραβδί`,`عصا/ قضيب`,`Baguette`,`general`],
+[`Ράβω`,`أخيط/ أحيك`,`Coudre`,`general`],
+[`Ράκος`,`خرقة/ شخص في حالة نفسية أو جسدية بالغة السوء`,`Loque ,haillon`,`general`],
+[`Ρακοσυλλέκτης`,`جامع الخِرَق (شخص يرتزق من جمع ما يرميه الآخرون في القمامة)`,`Chiffonnier`,`general`],
+[`Ραπίζω`,`أصفع/ الطم`,`Gifler`,`general`],
+[`Ράπισμα`,`صفعة/ لطمة`,`Gifle`,`general`],
+[`Ραπτική`,`خياطة`,`couture`,`general`],
+[`Ρατσισμός`,`عنصرية`,`Racisme`,`general`],
+[`Ραφείο`,`محل خياطة`,`Couture / boutique de tailleur`,`general`],
+[`Ράφτρα (Μοδίστρα)`,`خيّاطة`,`Tailleur/ couturier- couturière`,`general`],
+[`Ρεαλισμός`,`واقعية`,`Réalisme`,`general`],
+[`Ρεαλιστής`,`شخص واقعي`,`réaliste`,`general`],
+[`Ρεαλιστικός`,`واقعي (صفة)`,`Réaliste`,`general`],
+[`Ρήτρα`,`بند  /فقرة (من قانون اواتفاقية تذكرالعواقب عند عدم الالتزام بها )`,`Clause`,`general`],
+[`Ρόπαλο`,`هراوة/ عصا غليظة`,`Massue`,`general`],
+[`Ρυθμίζω`,`أعدّل (وضعا أو آلة الخ.)`,`Régler, régulariser`,`general`],
+[`Ρύθμιση`,`تعديل/ ضبط/ تنظيم`,`Réglementation, régulation`,`general`],
+[`Σκοπιμότητα`,`مقصود/ متعمّد   تقصد/ تعمّد`,`Intention,opportunité/`,`general`],
+[`Σκοπός`,`هدف/ قصد/ حارس/ لحن موسيقي`,`But`,`general`],
+[`Σκοτώνω`,`أقتل`,`Tuer`,`general`],
+[`Στεγάζω`,`أُأوَي / أسكن (أوفر سكناً أو مكان إيواء لأحد ما)`,`loger, abriter`,`general`],
+[`Στέγαση`,`إيواء/ إسكان (توفير سكن أو مأوى)`,`action d’abriter, logement`,`general`],
+[`Στρατηγική`,`استراتيجية`,`Stratégie`,`general`],
+[`Στρατηγός`,`لواء/ جنرال`,`Général`,`general`],
+[`Στρατιώτης/ Φαντάρος`,`جندي/ مجنـّد`,`Soldat/ fantassin`,`general`],
+[`Στρατιωτικός`,`عسكري`,`Militaire`,`general`],
+[`Στρατός`,`جيش`,`Armée`,`general`],
+[`Συγγένεια`,`قرابة/ نسب`,`Les liens de Parenté, être de la même famille`,`general`],
+[`Συγγενείς`,`أقارب/ أقرباء`,`Parent / membres de la famille, la famille`,`general`],
+[`Συγγενικό περιβάλλον`,`أقارب/ وسط عائلي`,`entourage familier`,`general`],
+[`Συγκρούομαι`,`أتصادم (مع)/ أتصارع/ أتقاتل`,`Se heurter, être en conflit`,`general`],
+[`Σύγκρουση`,`صراع/ صدام`,`Collision, conflit,affrontement`,`general`],
+[`Σύμβολο`,`رمز/ علامة/ إشارة رمز`,`symbole`,`general`],
+[`Συμβουλή`,`إستشارة/ نصيحة نصيحة`,`conseil`,`general`],
+[`Συμβούλιο`,`مجلس`,`Conseil`,`general`],
+[`Συμβούλιο Επικρατείας`,`مجلس الدولة (المحكمة الإدارية العليا)`,`Conseil d’Etat`,`general`],
+[`Σύμβουλος`,`مستشار`,`conseiller`,`general`],
+[`Συμμορία`,`عصابة`,`Bande,  gang`,`general`],
+[`Συμμορφώνομαι`,`أمتثل (لوضع أو قانون ما) / أذعن / أستجيب`,`se conformer`,`general`],
+[`Συμπάσχω`,`أشفق/ أعطف (على)`,`Compatir, souffrir avec`,`general`],
+[`Συμπεριλαμβάνω`,`أشمل / أضمّن`,`comprendre, inclure`,`general`],
+[`Σύμπνοια`,`إنسجام/ إتفاق`,`Entente , accord`,`general`],
+[`Συμπόνια`,`عطف / مشاركة الألم`,`Compassion`,`general`],
+[`Συμπονώ`,`أعطف (على)/ أتعاطف / أشارك الألم`,`avoir de l\\'empathie`,`general`],
+[`Συμφέρον`,`منفعة/ مصلحة`,`Intérêt`,`general`],
+[`Συνδρομή`,`مشاركة/ اشتراك/ مساعدة`,`Contribution`,`general`],
+[`Συνεδριάζω`,`أجتمعُ (مع)/ ألتقي`,`Siéger`,`general`],
+[`Συνεδρίαση`,`جلسة/ اجتماع`,`Séance ,réunion`,`general`],
+[`Συνέδριο`,`مؤتمر`,`Colloque, congrès`,`general`],
+[`Συνέντευξη`,`مقابلة`,`Entretien, Interview`,`legal`],
+[`Συνήγορος`,`محامي / مدافع`,`Défenseur, avocat`,`general`],
+[`Συνήγορος του Πολίτη`,`محامي المواطن / مدافع عن المواطن (مكتب المظالم)`,`Défenseur de citoyen`,`general`],
+[`Συνθήκες`,`ظروف`,`Conditions,traits`,`general`],
+[`Συνθήκη`,`إتفاقية / ظرف / حالة / معاهدة / شرط`,`traité`,`general`],
+[`Συνοδεία`,`مُرافـَقة / مُصاحبة (في سفر) / رِفقة`,`Escorte`,`general`],
+[`Συνοδεύω`,`أرافق`,`Accompagner`,`general`],
+[`Συνοδός`,`مرافق (مرافقة)`,`Conférence, synode`,`general`],
+[`Συνοπτικά`,`باختصار/ بإيجاز`,`en résumé`,`general`],
+[`Σύνορα`,`حدود`,`Frontière (s)`,`legal`],
+[`Συνοριοφύλακας`,`حارس (أو شرطي) الحدود`,`garde-côtes`,`general`],
+[`Σύνταγμα`,`دستور`,`constitution`,`general`],
+[`Σύνταξη`,`صياغة/ تحرير`,`Syntaxe`,`general`],
+[`Συντάσσω`,`أصيغ/ أحرّر (تقريرا أو مقالة الخ)`,`Rédiger`,`general`],
+[`Σύρραξη`,`صراع / مواجهة`,`Conflit`,`general`],
+[`Σχεδιάζω`,`أخطط/ أصمم/ أرسم/ أعدّ (مخططا أو برنامجا الخ)`,`dessiner/ projeter, envisager`,`general`],
+[`Σχετικός`,`نسبي (غير مطلق) / ذو علاقة`,`relatif`,`general`],
+[`Σωματική ακεραιότητα`,`السلامة البدنية / السلامة الجسدية`,`intégrité physique`,`general`],
+[`Τάξη`,`نظام (ضد الفوضى)/ صف (فصل) مدرسي / ترتيب`,`Classe`,`general`],
+[`Ταξιδεύω`,`أرحل/ أسافر`,`Voyager`,`general`],
+[`Ταξίδι`,`رحلة/ سفر`,`Voyage`,`general`],
+[`Ταξιδιωτικό έγγραφο`,`وثيقة سفر`,`Titre de voyage`,`legal`],
+[`Ταυτότητα`,`هويّة / بطاقة شخصية`,`Identité`,`legal`],
+[`Ταχύρυθμος`,`سريع / سريع الوتيرة`,`Accéléré`,`general`],
+[`Τεκμηριώνω`,`أبرهن / أوثق (أثبت بوثائق أو أدلة ملموسة)`,`documenter`,`general`],
+[`Τεκμηρίωση`,`برهنة / توثيق (إثبات بوثائق وأدلة ملموسة)`,`documentation`,`general`],
+[`Τελεσίδικη (απόφαση)`,`قرار نهائي`,`Irrévocable, sans appel (décision)`,`legal`],
+[`Τοκετός`,`ولادة/ مخاض/ وضع`,`accouchement`,`general`],
+[`τορναδόρος`,`طورنجي/خراط`,`garagiste`,`general`],
+[`Τραύμα (πληγή)`,`إصابة (جرح)`,`Blessure`,`medical`],
+[`Τροποποιώ`,`تعديل / تغيير`,`modifier`,`general`],
+[`Υγεία`,`صحّة`,`Santé`,`general`],
+[`Υγιής`,`سليم/ صحيح`,`Sain`,`general`],
+[`Υγειονομία`,`الصحة العامة (الإدارة المكلفة بالعناية بالصحة العامة)`,``,`general`],
+[`Υγειονομικό`,`صحي (كل ماله علاقة بالعناية بالصحة العامة)`,`sanitaire`,`general`],
+[`Υδραυλικός`,`هيدروليكي (آلة تعمل بضغط السوائل)/ سبّاك (فني أنابيب المياه والصرف الصحي)`,`Hydraulique, plombier (personne)`,`general`],
+[`Υπάγομαι`,`أتبع/ أنتمي`,`Relever`,`general`],
+[`Υπαγωγή`,`تصنيف/ تضمين/ شمل (إدخال شيء ما ضمن مجموعة أشياء مشابهة)`,`Subordination`,`general`],
+[`Υπεύθυνη Δήλωση`,`إقرار شخصي (إقرار حول مسألة ما على مسئولية موقعه)`,`déclaration solennelle`,`general`],
+[`Υπεύθυνος`,`مسؤول`,`responsable`,`general`],
+[`Υπήκοος`,`مواطن (شخص يحمل جنسية بلد ما)`,`ressortissant`,`general`],
+[`Υπηρεσία`,`إدارة / مصلحة / خدمة`,`Office, service`,`admin`],
+[`Υπηρεσιακό Σημείωμα`,`مذكرة إدارية (مذكرة رسمية)`,`note`,`admin`],
+[`Υποβάλλω`,`أقدم/ أسلم (طلبا الخ.)`,`soumettre`,`general`],
+[`Υπογραφή`,`توقيع/ إمضاء`,`Signature`,`general`],
+[`Υπογράφω`,`أوقـّع/ أمضي`,`Signer`,`general`],
+[`Υποδοχή`,`استقبال`,`Réception`,`general`],
+[`Υπόθεση`,`قضية/ إفتراض/ فرضيّة`,`Supposition, hypothèse, affaire`,`general`],
+[`Υποθέτω`,`أفترض`,`Supposer, présumer`,`general`],
+[`Υποκειμενικός`,`غير موضوعي`,`subjectif`,`general`],
+[`Ύποπτος`,`مشبوه/ مشتبه فيه`,`suspect`,`general`],
+[`Υπουργείο`,`وزارة`,`Ministère`,`admin`],
+[`Υπουργός`,`وزير/ وزيرة`,`Ministre`,`admin`],
+[`Υπόχρεος`,`مُلزَم`,`Redevable, débiteur`,`general`],
+[`Υποχρέωση`,`اِلتزام/ دَين`,`Devoir , obligation`,`general`],
+[`Υποχρεωτικός`,`إلزامي/ إجباري`,`Obligatoire`,`general`],
+[`Υφίσταμαι (να υποστώ)`,`أتعرّض / أمرّ (بتجربة أو وضع ما)`,`souffrir, subir`,`general`],
+[`Φάκελος`,`ملف/ مظروف/ ملف الكتروني (في كمبيوتر)`,`dossier / enveloppe`,`general`],
+[`Φαρμακευτική Αγωγή`,`علاج (نظام دوائي يسير عليه المريض)`,`traitement`,`general`],
+[`Φθινόπωρο`,`خريف`,`Automne`,`general`],
+[`Φιλολογία`,`علم الآداب`,`littérature, philologie`,`general`],
+[`Φιλόλογος`,`مُختص بالآداب / أديب`,`philologue`,`general`],
+[`Φιλοξενία`,`استضافة`,`hébergement`,`general`],
+[`Φουρτούνα (Θαλασσοταραχή)`,`عاصفة`,`Tempête`,`general`],
+[`Φουσκωτό (βαρκάκι)`,`مركب (مطاطي)`,`Canot / canot pneumatique`,`general`],
+[`Φυγαδεύω`,`أُهرِّب (شخصا ما)/ أساعد (شخص ما) على الهروب`,`Faire fuir, aider à, s’évader`,`general`],
+[`Φύλακας`,`حارس`,`Gardien`,`general`],
+[`Φυλακή`,`سجن/ حبس (مكان أو مقر السجن)`,`Prison`,`general`],
+[`Φυλακίζω`,`أسجن/ أحبس`,`Emprisonner`,`general`],
+[`Φυλάκιση`,`سجن/ حبس (الحكم بالسجن/ عملية الحبس)`,`Emprisonnement`,`general`],
+[`Φυλετικός`,`قبلي / عرقي`,`racial`,`general`],
+[`Φυλή`,`قبيلة / عشيرة / جنس`,`Tribu/ Ethnie`,`general`],
+[`Φυλλάδιο (Ενημερωτικό)`,`كراسة بيانات / نشرة أو مطوية معلومات / منشُور`,`brochure, prospectus`,`general`],
+[`Φυματίωση`,`السل`,`turbeculose`,`general`],
+[`Χειμώνας`,`فصل الشتاء`,`Hiver`,`general`],
+[`Χορήγηση`,`منحة/ هِبة/ عطيّة/ عطاء`,`Octroi`,`general`],
+[`Χορηγία`,`منحة/ هِبة/ عطيّة / رعاية`,`parrainage, partenaire`,`general`],
+[`Χορηγώ`,`أمنح/ أزوّد/ أهب / أرعى`,`Octroyer, allouer`,`general`],
+[`Χρεοκοπία`,`إفلاس`,`Faillite`,`general`],
+[`Χρέος`,`دَين  (أن يكون المرء مَديناً بمال أو برد جميل أو خدمة)`,`Dette`,`general`],
+[`Χρήμα/ Χρήματα`,`نقود/ مال`,`Argent`,`general`],
+[`Χρηματισμός/ Χρηματίζομαι`,`رشوة / ارتشاء / أتلقي الرشوة / أرتشي`,`Corruption / grande corruption`,`general`],
+[`Χριστιανισμός/ Χριστιανός`,`الديانة المسيحية / مسيحي`,`Christianisme, christianisme`,`general`],
+[`Χώρα Προέλευσης`,`بلد الأصلي / بلد المنشأ`,`pays d\\'origine`,`general`],
+[`Χώρα Υποδοχής`,`بلد الاستقبال / البلد المضيف / بلد الدخول`,`pays d\\'accueil`,`general`],
+[`Ψαράς`,`صياد سمك`,`poissonnier,pêcheur`,`general`],
+[`Ψείρες`,`قمل`,`Puces`,`general`],
+[`Ψέμα/ Ψέματα`,`كذبة/ أكاذيب`,`Mensonge (s)`,`general`],
+[`Ψεύδομαι (αναληθής)`,`أكذب (كاذب)`,`Mentir (être faux)`,`general`],
+[`Ψευδορκία`,`القسَم الكاذب`,`Faux serment, parjure`,`general`],
+[`Ψευδορκώ`,`أقسم كذباً`,`Parjurer,  prêter  un faux serment`,`general`],
+[`Ψευδώνυμο`,`اسم مُستعار/ اسم حركي`,`pseudonyme`,`general`],
+[`Ψώρα`,`جَرَب (مرض جلدي)`,`Gale`,`general`],
+[`Ψωρίαση`,`الصدفية (مرض جلدي)`,`psoriasis`,`general`],
+[`Ωάριο`,`البويضة (الخلية الأنثوية التي يتكون منها الجنين)`,`ovule`,`general`],
+[`Ώθηση`,`دفع/ حفز/ حثّ`,`Impulsion`,`general`],
+[`Ωθώ`,`أدفع/ أحثّ/ أحفز`,`Propulser, pousser`,`general`],
+[`Ωκεανός`,`محيط  (البحر الكبير)`,`Océan`,`general`],
+[`Ώμος`,`كتف`,`Epaule`,`general`],
+[`Ωοθήκη/ Ωοθήκες`,`مَبـِيض/ مَبَايض`,`Ovaire (s)`,`general`],
+[`Ώρα`,`ساعة/ وقت او زمن`,`heure`,`general`],
+[`Ωρολογοποιός`,`ساعاتي (صانع أو مصلح الساعات)`,`Horloger`,`general`],
+[`Ώτα (Αυτιά)`,`آذان (جمع أذن)`,`Oreilles`,`general`],
+[`Ωτορινολαρυγγολόγος (Ω.Ρ.Λ.)`,`طبيب انف وأذن وحنجرة`,`Oto-rhino-laryngologiste (O.R.L)`,`general`],
+[`Ωφέλεια`,`فائدة/ منفعة`,`Utilité`,`general`],
+[`Ωφέλιμος`,`مفيد/ نافع`,`salutaire, bénéfique, bienfaisant, profitable,favorable`,`general`],
+[`Ωφελώ`,`اُفيد/ أنفع (أكون نافعاً ومفيداً)`,`Etre utile,servir`,`general`],
+[`Άδεια Διαμονής  Residence permit`,`إذن الإقامة`,``,`general`],
+[`Αίτηση διεθνούς προστασίας ή αίτηση ασύλου ή αίτηση  Application for international protection or asy`,`طلب الحمایة الدولیة او طلب اللجوء`,`Demande de Protection Internationale ou Demande d’Asile`,`legal`],
+[`Αιτών διεθνή προστασία ή αιτών άσυλο ή αιτών  Applicant for international protection or applicant fo`,`طالب الحمایة الدولیة او طالب اللجوء`,``,`legal`],
+[`Αλλοδαπός Foreigner / alien`,`الاجنبي`,``,`general`],
+[`Ανάκληση του καθεστώτος διεθνούς προστασίας  Revocation of international protection status`,`، سحب اللجوء ، الغاء اللجوء`,``,`legal`],
+[`Ανιθαγενής  Stateless`,`شخص غیر حامل الجنسیة`,``,`legal`],
+[`Απαράδεκτη Αίτηση Διεθνούς Προστασίας  Unacceptable application for international protection`,`عدم قبول طلب اللجوء`,``,`legal`],
+[`Απέλαση  Deportation`,`التسفیر القانوني   -ترحيل`,``,`legal`],
+[`Αποκλεισμός από το Καθεστώς του Πρόσφυγα  Exclusion from the refugee status`,`الحرمان من اللجوء ، الاقصاء عن اللجوء`,``,`legal`],
+[`Απομάκρυνση   Removal`,`الابتعاد ( ترحیل )`,``,`general`],
+[`Απορριπτική απόφαση  Decision of refusal`,`قرار الرفض`,``,`legal`],
+[`Αποφαινόμενη Αρχή  Determining authority`,`الجهة المسٶولة عن اصدار القرار علی طلب اللجوء ، السلطة اللمقررة عن طلب اللجوء`,``,`admin`],
+[`Αρμόδιες αρχές παραλαβής και εξέτασης αίτησης ασύλου`,`السلطات المختصة عن استلام و فحص طلبات اللجوء`,`Autorités Compétentes pour Recevoir et Examiner les Demandes d’Asile`,`legal`],
+[`Αρμόδιες Αρχές Απόφασης  Competent authorities for the decision`,`السلطات المقررة المسٶولة ، السلطات المسٶولة عن اصدار القرارات`,``,`legal`],
+[`Αρχή μη Επαναπροώθησης  Principle of non refoulement`,`( أسس ) مبدأ عدم التسفیر`,``,`legal`],
+[`Αρχή Προσφυγών`,`سلطات الاستئناف`,`Autorité de Recours`,`admin`],
+[`Ασυνόδευτος ανήλικος`,`قاصر غیر مصحوب ( مرافق )`,`Mineur Non Accompagné`,`general`],
+[`Γραφείο της Ύπατης Αρμοστείας στην Ελλάδα`,`مکتب المفوضیة السامیة في الیونان`,`Bureau du Haut Commissariat des Nations Unies pour les Réfugiés en Grèce (Agence des Nations Unies)`,`admin`],
+[`Δελτίο αιτούντος διεθνή προστασία`,`بطاقة طالب الحمایة الدولیة`,`Carte de Demandeur de Protection Internationale`,`legal`],
+[`Διαδικασίες Πρώτης Υποδοχής`,`اجرائات الاستقبال البدائي ( الاولي )`,`Procédures de Premier Accueil`,`admin`],
+[`Διαφορά μετανάστη από τον πρόσφυγα`,`الفرق بین المهاجر و اللاجيء ، فرق المهاجر عن اللاجيء`,`Différence entre Immigré et  Réfugié`,`legal`],
+[`Διεθνής προστασία`,`الحمایة الدولیة`,`Protection Internationale`,`legal`],
+[`Δικαιούχος Διεθνούς Προστασίας`,`الحاصل علی الحمایة الدولیة`,`Bénéficiaire de Protection Internationale`,`legal`],
+[`Έκθεση προσωπικής συνέντευξης`,`نص المقابلة الشخصیة`,`Procès-verbal de l’Entrevue Individuelle`,`legal`],
+[`Εκπρόσωπος ασυνόδευτου ανηλίκου`,`وصي علی قاصر من غیر مرافق`,`Représentant de Mineur Non Accompagné`,`general`],
+[`Ένδικα Μέσα`,`وسائل للقیام بالاستئناف`,`Voies de Recours`,`general`],
+[`Επίδοση απόφασης`,`تسلیم القرار`,`Notification de la Décision`,`legal`],
+[`Επικουρική προστασία`,`حمایة جزئیة`,`Protection Subsidiaire`,`legal`],
+[`Επιτροπές Προσφυγών`,`لجان الاستئناف`,`Commissions de Recours`,`admin`],
+[`Επιτροπές Προσφυγών της Αρχής Προσφυγών`,`لجان الاسئناف التابعة لسلطات الاستئناف`,`Commissions de Recours de l’Autorité de Recours`,`admin`],
+[`Ευάλωτα άτομα/ Ευάλωτες Ομάδες`,`الاشخاص المستضعفة/المجموعات المستضعفة`,`Personnes Vulnerables/ Groupes Vulnerables`,`general`],
+[`Ευρωπαϊκή Κεντρική Βάση Καταχώρισης Αποτυπωμάτων Αιτούντων Άσυλο και συλληφθέντων για παράνομη είσοδ`,`EURODAC`,`EURODAC`,`legal`],
+[`Θρησκεία`,`الدیانة`,`Religion`,`general`],
+[`Καθεστώς Επικουρικής Προστασίας`,`الحاصل علی النظام الجزئي`,`Statut de Protection Subsidiaire`,`legal`],
+[`Καθεστώς πρόσφυγα`,`صفة اللاجئ`,`Statut de Réfugié`,`legal`],
+[`Καθεστώς παραμονής για ανθρωπιστικούς λόγους  (ΠΔ 114/2010)`,`نظام الاقامة لاسباب انسانیة ( المرسوم الرئاسي ١١٤/٢٠١٠)`,`Statut de Séjour pour des Raisons Humanitaires  (D.P. 114/2010)`,`legal`],
+[`Κανονισμός Δουβλίνο ΙΙΙ (Κανονισμός 604/2013)`,`معاهدة دبلن ٣ ( معاهدة ٦٠٤/٢٠١٣ )`,`Règlement Dublin III (Règlement 604/2013)`,`general`],
+[`Κέντρο κράτησης`,`مرکز الاحتجاز ( التوقیف )`,`Centre de Détention`,`legal`],
+[`Κέντρο Πρώτης Υποδοχής (ΚΕ.Π.Υ.)`,`مرکز الاستقبال البدائي ( الاولي )`,`Centre de Premier Accueil (C.P.A., KEPY)`,`general`],
+[`Κέντρο Φιλοξενίας ή Κέντρο Υποδοχής`,`مرکز الاستضافة`,`Centre d\\'Hébergement ou Centre d’Accueil`,`general`],
+[`(Ιδιαίτερη ) Κοινωνική ομάδα`,`فئات اجتماعیة ( معینة )`,`Groupe Social (Particulier)`,`general`],
+[`Μέλη Οικογένειας`,`افراد العائلة`,`Membres de Famille`,`general`],
+[`Μεταγενέστερη Αίτηση`,`اعادة طلب`,`Demande Postérieure`,`legal`],
+[`Μη Κυβερνητικές Οργανώσεις Μ.Κ.Ο. (NGOs Non-Governmental Organisations)`,`منظمات غیر حکومیة`,`Organisations Non-Gouvernementales (ONG)`,`general`],
+[`Νομική συνδρομή και εκπροσώπηση`,`مساعدة و امتثال قانوني`,`Assistance et Représentation Légale`,`general`],
+[`Παραίτηση από την αίτηση διεθνούς προστασάις`,`سحب ( الغاء ) طلب اللجوء`,``,`legal`],
+[`Παράνομη Παραμονή`,`اقامة غیر نظامیة`,`Séjour Illégal`,`general`],
+[`Παύση καθεστώτος Πρόσφυγα`,`ایقاف( انهاء ) صفة اللجوء`,`Cessation du Statut de Réfugié`,`legal`],
+[`Περιφερειακά Γραφεία Ασύλου`,`دوائر اللجوء الاقلیمیة`,`Bureaux Régionaux d’Asile`,`general`],
+[`Πολιτικές Πεποιθήσεις`,`العقائد السیاسیة`,`Convictions Politiques`,`general`],
+[`Πράξη Διακοπής`,`وقف الاجرائات ( غلق الملف )`,`Acte d’Interruption`,`general`],
+[`Πρόσκληση Επιτροπής  Π.Δ. 114/2010`,`دعوة من لجان الاستئناف`,`Convocation de la Commission D.P. 114/2010`,`admin`],
+[`Προσωπική Συνέντευξη`,`مقابلة شخصیة`,`Entrevue Individuelle`,`legal`],
+[`Σιωπηρή Ανάκληση Αίτησης Διεθνούς Προστασίας`,`الغاء ضمني لطلب اللجوء`,`Révocation Tacite de la Demande de Protection Internationale`,`legal`],
+[`Σοβαρή Βλάβη`,`التعرض الی خطر –ضرر جسيم`,`Dommage Grave`,`general`],
+[`Συμβάσεις (Διεθνείς)`,`معاهدات ( دولیة )`,`Conventions (Internationales)`,`general`],
+[`Σύμβαση του 1951 για το Καθεστώς των Προσφύγων`,`معاهدة ١٩٥١ المتعلقة بمسائل اللجوء`,`Convention de 1951 relative au statut des réfugiés`,`legal`],
+[`Σύμβουλος του Αιτούντος`,`مستشار لطالب اللجوء`,`Conseiller du Demandeur d’Asile`,`general`],
+[`Ταξιδιωτικά έγγραφα (titre de voyage)`,`وثیقة سفر ( وثائق سفر )`,`Titres de Voyage`,`legal`],
+[`Τελεσίδικη απόφαση`,`قرار نهائي`,`Décision Finale`,`legal`],
+[`Ύπατη Αρμοστεία του Ο.Η.Ε. για τους Πρόσφυγες (UNHCR)`,`المفوضیة السامیة لشٶون اللاجئین التابعة الی الامم المتحدة`,`Haut Commissariat des Nations Unies pour les Réfugiés (UNHCR)`,`legal`],
+[`Υπήκοος Τρίτης Χώρας`,`مواطن من الدولة الثالثة (حامل جنسیة غیر الجنسیة الیونانیة او دول الاتحاد الاوروبي )`,`Citoyen de Pays Tiers`,`general`],
+[`Υπηρεσία Ασύλου`,`دائرة اللجوء`,`Service d’Asile`,`admin`],
+[`Υπηρεσία Πρώτης Υποδοχής`,`دائرة الاستقبال الاولي`,`Service du Premier Accueil`,`admin`],
+[`Χώρα καταγωγής`,`بلد المنشأ`,`Pays d’Origine`,`general`],
+[`Αβάσιμος`,``,`(Non-fondé), infondé`,`general`],
+[`Αγωγή`,``,`Instance`,`general`],
+[`Άδεια Διαμονής`,``,`permis de séjour`,`general`],
+[`Αίτηση`,``,`application`,`legal`],
+[`Ακτοφυλακή`,``,`garde-côte`,`general`],
+[`Ανάκληση`,``,`rappel`,`general`],
+[`Αναλφάβητος, -η. -ο`,``,`analphabète`,`general`],
+[`Ανιθαγενής`,``,`apatride`,`legal`],
+[`Βουδισμός`,``,`bouddhisme`,`general`],
+[`Ζωροάστρης`,``,`zoroastre`,`general`],
+[`Θήλυ`,``,`femelle`,`general`],
+[`Κέντρο Πρώτης Υποδοχής/ Φιλοξενιας`,``,`Centre de premier accueil, d\\' hébergement`,`general`],
+[`Προκατάληψη`,``,`préjugé`,`general`],
+[`Άγχος`,`قلق`,`anxiété`,`medical`],
+[`Τραύμα (ψυχολογικό)`,`صدمة نفسية`,`traumatisme psychologique`,`medical`],
+[`PTSD - Διαταραχή μετατραυματικού στρες`,`اضطراب ما بعد الصدمة`,`trouble de stress post-traumatique`,`medical`],
+[`Εμμονές / Flashback`,`ذكريات متطفلة`,`intrusion / reviviscence`,`medical`],
+[`Αυτοκτονικές σκέψεις`,`أفكار انتحارية`,`pensées suicidaires`,`medical`],
+[`Ψευδαίσθηση`,`هلوسة`,`hallucination`,`medical`],
+[`Απόσυρση (κοινωνική)`,`انسحاب اجتماعي`,`isolement social`,`medical`],
+[`Εφιάλτες`,`كوابيس`,`cauchemars`,`medical`],
+[`Πένθος / Θρήνος`,`حزن / عزاء`,`deuil / chagrin`,`medical`],
+[`Ενοχή`,`ذنب / شعور بالذنب`,`culpabilité`,`medical`],
+[`Ντροπή`,`خجل / خزي`,`honte`,`medical`],
+[`Θυμός`,`غضب`,`colère`,`medical`],
+[`Φόβος`,`خوف`,`peur`,`medical`],
+[`Αποθέωση / Ενδυνάμωση`,`تمكين`,`habilitation / empowerment`,`medical`],
+[`Τεχνικές χαλάρωσης`,`تقنيات الاسترخاء`,`techniques de relaxation`,`medical`],
+[`Πρώτες ψυχολογικές βοήθειες`,`الإسعافات النفسية الأولى`,`premiers secours psychologiques`,`medical`]];
+
+// Build structured data
+const TERMS = RAW.map(r => ({el:r[0], ar:r[1], fr:r[2], cat:r[3]}));
+
+// State
+let filterCat = 'all', filterLang = 'both', searchQ = '', isOffline = false;
+
+function getFiltered() {
+  const q = searchQ.toLowerCase().trim();
+  return TERMS.filter(t => {
+    if (filterCat !== 'all' && t.cat !== filterCat) return false;
+    if (filterLang === 'ar' && !t.ar) return false;
+    if (filterLang === 'fr' && !t.fr) return false;
+    if (isOffline && !t.ar) return false;
+    if (!q) return true;
+    return t.el.toLowerCase().includes(q) ||
+           t.ar.includes(q) ||
+           t.fr.toLowerCase().includes(q);
+  });
+}
+
+const CAT_LABELS = {legal:'Νομικά', medical:'Ιατρικά', admin:'Διοικητικά', emergency:'Έκτακτα', general:'Γενικά'};
+
+let renderTimeout;
+function onSearch() {
+  searchQ = document.getElementById('searchInput').value;
+  clearTimeout(renderTimeout);
+  renderTimeout = setTimeout(renderList, 120);
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  searchQ = '';
+  renderList();
+}
+
+function setCat(cat, el) {
+  filterCat = cat;
+  document.querySelectorAll('.cf').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function setLang(lang, el) {
+  filterLang = lang;
+  document.querySelectorAll('.lf').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const data = getFiltered();
+  document.getElementById('countEl').textContent = data.length;
+  const list = document.getElementById('termList');
+  if (!data.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><p>Δεν βρέθηκαν αποτελέσματα.</p></div>';
+    return;
+  }
+  // Render max 150 for performance, with note
+  const show = data.slice(0, 150);
+  list.innerHTML = show.map((t, i) => {
+    const cat = t.cat || 'general';
+    const catLabel = CAT_LABELS[cat] || cat;
+    const arLine = t.ar ? `<div class="tc-ar">${t.ar}</div>` : `<div class="tc-missing">—</div>`;
+    const frLine = t.fr ? `<div class="tc-fr">${t.fr}</div>` : '';
+    return `<div class="term-card" data-c="${cat}" onclick="toggleCard(this)" style="animation-delay:${Math.min(i,20)*0.02}s">
+      <div class="tc-header">
+        <div class="tc-el">${t.el}</div>
+        <span class="tc-cat cat-${cat}">${catLabel}</span>
+      </div>
+      ${arLine}
+      ${frLine}
+      <div class="tc-expand">
+        ${t.ar ? `<button class="tc-copy" onclick="event.stopPropagation();copyText('${t.ar.replace(/'/g,"\'")}',this)">📋 Αντιγραφή Αραβικά</button>` : ''}
+        ${t.fr ? `<button class="tc-copy" onclick="event.stopPropagation();copyText('${t.fr.replace(/'/g,"\'")}',this)" style="margin-left:6px">📋 Αντιγραφή Γαλλικά</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  if (data.length > 150) {
+    list.innerHTML += `<div class="empty" style="padding:16px"><p>Εμφανίζονται 150 από ${data.length}. Χρησιμοποίησε την αναζήτηση για να φιλτράρεις.</p></div>`;
+  }
+}
+
+function toggleCard(el) { el.classList.toggle('open'); }
+
+function copyText(txt, btn) {
+  navigator.clipboard.writeText(txt).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Αντιγράφηκε';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
+  }).catch(() => {});
+}
+
+function toggleOffline() {
+  isOffline = !isOffline;
+  const pill = document.getElementById('statusPill');
+  const txt = document.getElementById('statusTxt');
+  const banner = document.getElementById('offlineBanner');
+  const note = document.getElementById('offNote');
+  if (isOffline) {
+    pill.className = 'status-pill offline';
+    txt.textContent = 'OFFLINE';
+    banner.classList.add('show');
+    note.style.display = 'inline';
+  } else {
+    pill.className = 'status-pill online';
+    txt.textContent = 'ONLINE';
+    banner.classList.remove('show');
+    note.style.display = 'none';
+  }
+  renderList();
+}
+
+function showTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('page-' + id).classList.add('active');
+}
+
+// Self-care
+function setMood(mood, btn) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.sc-panel').forEach(p => p.classList.remove('show'));
+  document.getElementById('sc-default').style.display = 'none';
+  document.getElementById('sc-' + mood).classList.add('show');
+}
+
+// Breathing 4-7-8
+let bInt = null, bStep = 0, bRounds = 0;
+const bCycles = [
+  {phase:'Εισπνοή', dur:4, hint:'από τη μύτη...', scale:'scale(1.3)', bg:'#d0e8ff'},
+  {phase:'Κράτα',   dur:7, hint:'ήρεμα...', scale:'scale(1.3)', bg:'#e8f5e9'},
+  {phase:'Εκπνοή',  dur:8, hint:'από το στόμα...', scale:'scale(1)', bg:'var(--light)'}
+];
+
+function startBreath() {
+  document.getElementById('bcStart').style.display = 'none';
+  document.getElementById('bcStop').style.display = 'inline-block';
+  bStep = 0; bRounds = 0; runBreath();
+}
+function runBreath() {
+  const c = bCycles[bStep];
+  document.getElementById('bcPhase').textContent = c.phase;
+  document.getElementById('bcHint').textContent = c.hint;
+  const circ = document.getElementById('breathCircle');
+  circ.style.transform = c.scale;
+  circ.style.background = c.bg;
+  let s = c.dur;
+  document.getElementById('bcCount').textContent = s;
+  clearInterval(bInt);
+  bInt = setInterval(() => {
+    s--;
+    document.getElementById('bcCount').textContent = s > 0 ? s : '';
+    if (s <= 0) {
+      clearInterval(bInt);
+      bStep = (bStep + 1) % 3;
+      if (bStep === 0) { bRounds++; if (bRounds >= 4) { stopBreath(); return; } }
+      setTimeout(runBreath, 300);
+    }
+  }, 1000);
+}
+function stopBreath() {
+  clearInterval(bInt);
+  document.getElementById('bcStart').style.display = 'inline-block';
+  document.getElementById('bcStop').style.display = 'none';
+  document.getElementById('bcPhase').textContent = 'Έναρξη';
+  document.getElementById('bcCount').textContent = '';
+  document.getElementById('bcHint').textContent = '';
+  const c = document.getElementById('breathCircle');
+  c.style.transform = 'scale(1)';
+  c.style.background = 'var(--light)';
+}
+
+// Init
+renderList();
+</script>
+
+<!-- ════════════════════════════════
+     PAGE: ΔΙΑΔΙΚΑΣΙΑ ΑΣΥΛΟΥ
+════════════════════════════════ -->
+<div class="page" id="page-procedure">
+
+  <div class="proc-intro">
+    <strong>Νέος Κανονισμός (EU) 2024/1348</strong> — Asylum Procedure Regulation<br>
+    Εγκρίθηκε 14 Μαΐου 2024 · Εφαρμογή από <strong>12 Ιουνίου 2026</strong><br>
+    Μέρος του Νέου Συμφώνου Μετανάστευσης & Ασύλου (EU Migration and Asylum Pact)
+  </div>
+
+  <div class="proc-legend">
+    <div class="proc-legend-title">Χρωματικός κώδικας σταδίων</div>
+    <div class="legend-row"><div class="legend-dot" style="background:#003399"></div> Αρχική διαδικασία / εγγραφή</div>
+    <div class="legend-row"><div class="legend-dot" style="background:#0f6e56"></div> Εξέταση αίτησης</div>
+    <div class="legend-row"><div class="legend-dot" style="background:#854f0b"></div> Απόφαση</div>
+    <div class="legend-row"><div class="legend-dot" style="background:#534ab7"></div> Έφεση / Αποτέλεσμα</div>
+  </div>
+
+  <div class="proc-steps">
+
+    <!-- STEP 1 -->
+    <div class="proc-step" onclick="toggleStep(this)">
+      <div class="proc-step-header">
+        <div class="step-num s1">1</div>
+        <div class="step-title-wrap">
+          <div class="step-title">Screening — Προκαταρκτικός Έλεγχος <span class="new-badge">ΝΕΟ</span></div>
+          <div class="step-sub">Ταυτοποίηση · Βιομετρικά · Ασφάλεια · Υγεία</div>
+        </div>
+        <div class="step-time">≤ 7 ημέρες</div>
+        <div class="step-chev">›</div>
+      </div>
+      <div class="step-body">
+        <div class="step-desc">Υποχρεωτικό νέο στάδιο για όλους τους εισερχόμενους χωρίς τα απαραίτητα δικαιολογητικά. Ο αιτών δεν θεωρείται ότι έχει εισέλθει νόμιμα στο έδαφος κατά τη διάρκεια του screening. Περιλαμβάνει: καταγραφή στη βάση Eurodac, έλεγχο ταυτότητας, έλεγχο ασφαλείας, έλεγχο υγείας και εκτίμηση ευαλωτότητας.</div>
+        <div class="step-rights">
+          <div class="step-rights-title">Δικαιώματα αιτούντος</div>
+          <ul>
+            <li>Ενημέρωση για τη διαδικασία σε γλώσσα που κατανοεί</li>
+            <li>Πρόσβαση σε νομική βοήθεια <strong>(νέο: δωρεάν συμβουλευτική)</strong></li>
+            <li>Εκτίμηση ευαλωτότητας — ειδική μεταχείριση ανηλίκων</li>
+            <li>Ιατρική εξέταση αν χρειάζεται</li>
+          </ul>
+        </div>
+        <div class="step-langs">
+          <div class="step-lang-card"><div class="slc-lang">🇸🇦 Αραβικά</div><div class="slc-text ar">إجراء الفحص الأولي — تحقق من الهوية والأمن والصحة</div></div>
+          <div class="step-lang-card"><div class="slc-lang">🇫🇷 Γαλλικά</div><div class="slc-text fr">Procédure de filtrage — vérification d'identité, sécurité, santé</div></div>
+        </div>
+        <div class="step-law">Βάση: Regulation (EU) 2024/1356 (Screening) · Art. 6-16 | Eurodac Regulation 2024/1358</div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="proc-step" onclick="toggleStep(this)">
+      <div class="proc-step-header">
+        <div class="step-num s2">2</div>
+        <div class="step-title-wrap">
+          <div class="step-title">Καταχώρηση & Υποβολή Αίτησης</div>
+          <div class="step-sub">Επίσημη υποβολή αίτησης διεθνούς προστασίας</div>
+        </div>
+        <div class="step-time">≤ 3 ημέρες</div>
+        <div class="step-chev">›</div>
+      </div>
+      <div class="step-body">
+        <div class="step-desc">Ο αιτών υποβάλλει επίσημα αίτηση διεθνούς προστασίας (refugee status ή επικουρική προστασία). Ορίζεται η Αποφαινόμενη Αρχή (Determining Authority) υπεύθυνη για εξέταση. Εκδίδεται Δελτίο Αιτούντος Διεθνή Προστασία.</div>
+        <div class="step-rights">
+          <div class="step-rights-title">Δικαιώματα αιτούντος</div>
+          <ul>
+            <li>Παραμονή στη χώρα κατά τη διάρκεια εξέτασης</li>
+            <li>Λήψη Δελτίου Αιτούντος (ταυτοποιητικό έγγραφο)</li>
+            <li>Πρόσβαση σε συνθήκες υποδοχής (στέγαση, διατροφή)</li>
+            <li><strong>Νέο:</strong> Δωρεάν νομική συμβουλευτική σε όλα τα στάδια</li>
+          </ul>
+        </div>
+        <div class="step-langs">
+          <div class="step-lang-card"><div class="slc-lang">🇸🇦 Αραβικά</div><div class="slc-text ar">تقديم طلب اللجوء — طلب الحماية الدولية</div></div>
+          <div class="step-lang-card"><div class="slc-lang">🇫🇷 Γαλλικά</div><div class="slc-text fr">Enregistrement et dépôt de la demande de protection internationale</div></div>
+        </div>
+        <div class="step-law">Βάση: APR 2024/1348 Art. 27-33 | Reception Conditions Directive 2024/1346</div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="proc-step" onclick="toggleStep(this)">
+      <div class="proc-step-header">
+        <div class="step-num s3">3</div>
+        <div class="step-title-wrap">
+          <div class="step-title">Εξέταση Παραδεκτού <span class="new-badge">ΑΛΛΑΓΗ</span></div>
+          <div class="step-sub">Admissibility check — Ποια χώρα είναι αρμόδια;</div>
+        </div>
+        <div class="step-time">≤ 5 ημέρες</div>
+        <div class="step-chev">›</div>
+      </div>
+      <div class="step-body">
+        <div class="step-desc">Η αρμόδια αρχή εξετάζει αν η αίτηση είναι παραδεκτή. Βάσει του νέου Κανονισμού Asylum & Migration Management (AMMR 2024/1351 — αντικαθιστά Dublin III), καθορίζεται ποιο κράτος μέλος είναι υπεύθυνο. Νέα κριτήρια: εάν ο αιτών έχει οικογένεια σε άλλο κράτος μέλος, μπορεί να μεταφερθεί εκεί.</div>
+        <div class="step-rights">
+          <div class="step-rights-title">Λόγοι απαραδέκτου (νέα διευρυμένη λίστα)</div>
+          <ul>
+            <li>Ήδη χορηγήθηκε προστασία σε άλλο κράτος ΕΕ</li>
+            <li>Ασφαλής Τρίτη Χώρα — <strong>νέα αναθεωρημένη έννοια (2026)</strong></li>
+            <li>Ασφαλής Χώρα Καταγωγής — <strong>νέα ευρωπαϊκή λίστα</strong></li>
+            <li>Επανεξέταση μεταγενέστερης αίτησης χωρίς νέα στοιχεία</li>
+          </ul>
+        </div>
+        <div class="step-langs">
+          <div class="step-lang-card"><div class="slc-lang">🇸🇦 Αραβικά</div><div class="slc-text ar">فحص مقبولية الطلب — تحديد الدولة المسؤولة عن الفحص</div></div>
+          <div class="step-lang-card"><div class="slc-lang">🇫🇷 Γαλλικά</div><div class="slc-text fr">Examen de recevabilité — détermination de l'État membre responsable</div></div>
+        </div>
+        <div class="step-law">Βάση: AMMR 2024/1351 (αντικαθιστά Dublin III) | APR 2024/1348 Art. 38-43</div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="proc-step" onclick="toggleStep(this)">
+      <div class="proc-step-header">
+        <div class="step-num s3">4</div>
+        <div class="step-title-wrap">
+          <div class="step-title">Ουσιαστική Εξέταση — Συνέντευξη</div>
+          <div class="step-sub">Αξιολόγηση ισχυρισμών δίωξης / σοβαρής βλάβης</div>
+        </div>
+        <div class="step-time">≤ 6 μήνες</div>
+        <div class="step-chev">›</div>
+      </div>
+      <div class="step-body">
+        <div class="step-desc">Η αρμόδια αρχή εξετάζει ουσιαστικά την αίτηση. Κεντρικό στοιχείο: η προσωπική συνέντευξη. Χρησιμοποιείται το Country of Origin Information (COI) της EUAA. Αξιολογούνται λόγοι δίωξης: φυλή, θρησκεία, εθνικότητα, πολιτικές απόψεις, κοινωνική ομάδα.</div>
+        <div class="step-rights">
+          <div class="step-rights-title">Δικαιώματα στη συνέντευξη</div>
+          <ul>
+            <li>Δικαίωμα διερμηνέα (υποχρεωτικό) — ίδιου φύλου αν ζητηθεί</li>
+            <li>Λήψη αντιγράφου της έκθεσης συνέντευξης</li>
+            <li>Νομικός σύμβουλος παρών στη συνέντευξη <strong>(νέο)</strong></li>
+            <li>Ειδικές εγγυήσεις για ευάλωτους (θύματα βασανιστηρίων, ΛΟΑΤΚΙ+, ανήλικοι)</li>
+            <li>Ιατρική αξιολόγηση ψυχολογικών επιπτώσεων αν χρειαστεί</li>
+          </ul>
+        </div>
+        <div class="step-langs">
+          <div class="step-lang-card"><div class="slc-lang">🇸🇦 Αραβικά</div><div class="slc-text ar">الفحص الموضوعي للطلب — المقابلة الشخصية لتقييم ادعاءات الاضطهاد</div></div>
+          <div class="step-lang-card"><div class="slc-lang">🇫🇷 Γαλλικά</div><div class="slc-text fr">Examen au fond — entretien personnel pour évaluer les demandes de protection</div></div>
+        </div>
+        <div class="step-law">Βάση: APR 2024/1348 Art. 46-56 | Qualification Regulation 2024/1347 Art. 6-19</div>
+      </div>
+    </div>
+
+    <!-- STEP 5: Border Procedure -->
+    <div class="proc-step" onclick="toggleStep(this)">
+      <div class="proc-step-header">
+        <div class="step-num s4">5</div>
+        <div class="step-title-wrap">
+          <div class="step-title">Διαδικασία Συνόρων <span class="new-badge">ΝΕΟ ΥΠΟΧΡΕΩΤΙΚΟ</span></div>
+          <div class="step-sub">Border Procedure — Ταχεία εξέταση στα σύνορα</div>
+        </div>
+        <div class="step-time">≤ 12 εβδομάδες</div>
+        <div class="step-chev">›</div>
+      </div>
+      <div class="step-body">
+        <div class="step-desc">Νέα υποχρεωτική διαδικασία για συγκεκριμένες κατηγορίες αιτούντων. Ο αιτών παραμένει στη συνοριακή περιοχή (δεν θεωρείται ότι έχει εισέλθει). Εφαρμόζεται για: αιτούντες από χώρες με ποσοστό αναγνώρισης <20%, αιτούντες που παραπλάνησαν αρχές, αιτούντες που αποτελούν κίνδυνο ασφαλείας.</div>
+        <div class="step-rights">
+          <div class="step-rights-title">Σημαντικές εγγυήσεις</div>
+          <ul>
+            <li>Δωρεάν νομική βοήθεια υποχρεωτικά</li>
+            <li>Ανήλικοι και οικογένειες με παιδιά: κανόνας μη κράτησης</li>
+            <li>Ευάλωτα άτομα: δυνατότητα εξαίρεσης από τη διαδικασία συνόρων</li>
+            <li>Δικαίωμα προσφυγής με ανασταλτικό αποτέλεσμα</li>
+          </ul>
+        </div>
+        <div class="step-langs">
+          <div class="step-lang-card"><div class="slc-lang">🇸🇦 Αραβικά</div><div class="slc-text ar">إجراء الحدود — فحص سريع للطلبات عند الحدود الخارجية للاتحاد الأوروبي</div></div>
+          <div class="step-lang-card"><div class="slc-lang">🇫🇷 Γαλλικά</div><div class="slc-text fr">Procédure à la frontière — examen accéléré aux frontières extérieures de l'UE</div></div>
+        </div>
+        <div class="step-law">Βάση: APR 2024/1348 Art. 45 | Return Border Procedure Regulation 2024/1349</div>
+      </div>
+    </div>
+
+    <!-- STEP 6: Decision -->
+    <div class="proc-step" onclick="toggleStep(this)">
+      <div class="proc-step-header">
+        <div class="step-num s5">6</div>
+        <div class="step-title-wrap">
+          <div class="step-title">Απόφαση Πρώτου Βαθμού</div>
+          <div class="step-sub">Θετική → Καθεστώς | Αρνητική → Επιστροφή</div>
+        </div>
+        <div class="step-time">≤ 6 μήνες</div>
+        <div class="step-chev">›</div>
+      </div>
+      <div class="step-body">
+        <div class="step-desc">Εκδίδεται απόφαση από την Αποφαινόμενη Αρχή. Θετική απόφαση: χορήγηση καθεστώτος πρόσφυγα ή επικουρικής προστασίας. Αρνητική απόφαση: <strong>νέο — εκδίδεται ταυτόχρονα και απόφαση επιστροφής</strong>. Ταχεία διαδικασία (Accelerated) για αβάσιμες ή κατάχρηση αιτήσεις: ≤ 3 μήνες.</div>
+        <div class="step-rights">
+          <div class="step-rights-title">Αποτελέσματα απόφασης</div>
+          <ul>
+            <li><strong>Refugee status:</strong> άδεια διαμονής ≥ 3 χρόνια, πρόσβαση αγορά εργασίας</li>
+            <li><strong>Επικουρική προστασία:</strong> άδεια διαμονής ≥ 1 χρόνο (ανανεώσιμη)</li>
+            <li><strong>Αρνητική + επιστροφή:</strong> δικαίωμα προσφυγής με ανασταλτικό αποτέλεσμα</li>
+            <li>Ενημέρωση για αποτέλεσμα σε γλώσσα κατανοητή — γραπτώς</li>
+          </ul>
+        </div>
+        <div class="step-langs">
+          <div class="step-lang-card"><div class="slc-lang">🇸🇦 Αραβικά</div><div class="slc-text ar">قرار الدرجة الأولى — منح الحماية أو رفض الطلب مع قرار الإعادة</div></div>
+          <div class="step-lang-card"><div class="slc-lang">🇫🇷 Γαλλικά</div><div class="slc-text fr">Décision de première instance — octroi du statut ou rejet avec décision de retour</div></div>
+        </div>
+        <div class="step-law">Βάση: APR 2024/1348 Art. 34-37 | Qualification Regulation 2024/1347 Art. 24-40</div>
+      </div>
+    </div>
+
+    <!-- STEP 7: Appeal -->
+    <div class="proc-step" onclick="toggleStep(this)">
+      <div class="proc-step-header">
+        <div class="step-num s7">7</div>
+        <div class="step-title-wrap">
+          <div class="step-title">Προσφυγή <span class="new-badge">ΑΛΛΑΓΗ</span></div>
+          <div class="step-sub">Μία μόνο προσφυγή — νέα ενιαία δομή</div>
+        </div>
+        <div class="step-time">≤ 1 μήνας</div>
+        <div class="step-chev">›</div>
+      </div>
+      <div class="step-body">
+        <div class="step-desc">Νέα δομή: <strong>μία μόνο προσφυγή</strong> μετά την πρωτόβαθμη απόφαση (συμπεριλαμβανομένης της απόφασης επιστροφής). Ανασταλτικό αποτέλεσμα αυτόματα κατά την άσκηση προσφυγής — ο αιτών δεν μπορεί να απελαθεί εκκρεμούσης της εξέτασης.</div>
+        <div class="step-rights">
+          <div class="step-rights-title">Εγγυήσεις προσφυγής</div>
+          <ul>
+            <li>Δωρεάν νομική αρωγή υποχρεωτικά (νέο)</li>
+            <li>Αυτόματο ανασταλτικό αποτέλεσμα</li>
+            <li>Προθεσμία υποβολής: ≥ 2 εβδομάδες από κοινοποίηση</li>
+            <li>Δικαίωμα παραμονής κατά τη διάρκεια εξέτασης</li>
+          </ul>
+        </div>
+        <div class="step-langs">
+          <div class="step-lang-card"><div class="slc-lang">🇸🇦 Αραβικά</div><div class="slc-text ar">الطعن في القرار — درجة استئناف واحدة مع وقف تنفيذ قرار الإعادة</div></div>
+          <div class="step-lang-card"><div class="slc-lang">🇫🇷 Γαλλικά</div><div class="slc-text fr">Recours — un seul recours avec effet suspensif automatique contre le retour</div></div>
+        </div>
+        <div class="step-law">Βάση: APR 2024/1348 Art. 68-74 | Return Directive (αναθεωρημένη)</div>
+      </div>
+    </div>
+
+  </div><!-- /proc-steps -->
+
+  <div class="proc-footer">
+    <strong>⚠️ Σημαντικό για τον διερμηνέα:</strong> Τα χρονικά πλαίσια αναφέρονται στη διοικητική διαδικασία. Στην πράξη οι χρόνοι μπορεί να ποικίλλουν. Ο νέος νόμος εφαρμόζεται από <strong>12 Ιουνίου 2026</strong>. Έως τότε ισχύουν οι παλαιές Οδηγίες (2013/32/EU κ.ά.).<br>
+    Πηγές: EU Official Journal 22/05/2024 · EUAA · Council of the EU · EUR-Lex
+  </div>
+
+  <div class="footer-note" style="margin-top:8px">Βασίζεται στο Νέο Σύμφωνο Μετανάστευσης & Ασύλου · Κανονισμός (EU) 2024/1348</div>
+</div>
+
+
+<script>
+function toggleStep(el){el.classList.toggle("open")}
+</script>
+</body>
+</html>
